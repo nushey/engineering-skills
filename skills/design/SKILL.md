@@ -1,27 +1,27 @@
 ---
-name: sdd-design
+name: design
 description: >
   Define load-bearing architecture, module boundaries, abstractions, design
   patterns, scalability, infrastructure/delivery choices, and engineering
   standards collaboratively with the user before planning. Use for brand-new
   projects, new subsystems, large features introducing new abstractions, or
-  architectural shifts. Reads a sharp-me brief or sdd-debug diagnosis when
-  available. Saves design.md under .spec/ and stops; use sdd-plan for
-  acceptance criteria and task breakdown, and sdd-code-review to verify code
+  architectural shifts. Reads a sharp-me brief or a diagnosis from diagnose when
+  available. Saves design.md under .spec/ and stops; use plan for
+  acceptance criteria and task breakdown, and code-review to verify code
   quality.
 ---
 
-# sdd-design
+# design
 
 Define a clean, scalable architecture and guiding engineering principles with
 the user before breaking work into tasks. Use this when existing code cannot
 simply be imitated — brand-new projects, new subsystems, major features
 introducing new abstractions, or architectural shifts. Small and medium changes
-that fit the current architecture belong directly in `sdd-plan`.
+that fit the current architecture belong directly in `plan`.
 
 Design only: never write production code, create or edit `AGENTS.md`, create
 branches, commit, push, or produce task lists and `AC-NNN` criteria (those
-belong to `sdd-plan`).
+belong to `plan`).
 
 ## Modes
 
@@ -33,7 +33,7 @@ belong to `sdd-plan`).
 
 ## Inputs
 
-When a `brief.md` (from `sharp-me`) or `diagnosis.md` (from `sdd-debug`) is
+When a `brief.md` (from `sharp-me`) or `diagnosis.md` (from `diagnose`) is
 named or was produced earlier in the conversation, read all applicable inputs in
 that `.spec/<name>/` folder, respect their settled scope and decisions, and —
 unless a calling skill supplied a different path — write `design.md` in the same
@@ -103,7 +103,7 @@ file-by-file task list, or `AC-NNN` acceptance criteria. Include what applies:
 - **Abstractions and contracts:** load-bearing interfaces, domain types, or seams
   and why each exists.
 - **Patterns and standards:** design patterns, conventions, and principles that
-  `sdd-plan`, implementation, and `sdd-code-review` should preserve. On
+  `plan`, implementation, and `code-review` should preserve. On
   greenfield projects, optionally note which conventions are worth promoting to
   `AGENTS.md`.
 - **Infrastructure and operations (when applicable):** cloud/hosting topology,
@@ -112,6 +112,6 @@ file-by-file task list, or `AC-NNN` acceptance criteria. Include what applies:
 - **Key decisions and tradeoffs:** agreed (and any assumed) choices, why
   alternatives were rejected, known risks, and deferred decisions.
 
-`design.md` is architectural input for `sdd-plan`, which translates it into
+`design.md` is architectural input for `plan`, which translates it into
 acceptance criteria and ordered tasks. Return the saved path (and summary when
 loaded by another skill) and stop.

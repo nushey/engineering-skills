@@ -1,19 +1,37 @@
-# Installing sdd-flow
+# Installing Engineering Skills
 
-sdd-flow is a pack of [Agent Skills](https://agentskills.io), not an MCP server — nothing to run or register in `mcpServers`.
+Engineering Skills is a set of reusable [Agent Skills](https://agentskills.io). It is not an MCP server, so there is nothing to run or register in `mcpServers`.
+
+## Moving from sdd-flow
+
+Before installing Engineering Skills, uninstall the old plugin or remove the old script installation using the [uninstall instructions](#uninstall) with `.sdd-flow-manifest`. Check the listed paths for local edits first. The new installer uses a separate manifest and leaves old skill names in place if you skip this step. Keep your project's `.spec/` folder. Plans, execution history, and `SDD-Task:` commit trailers keep their existing format.
+
+| Previous command | Current command |
+|---|---|
+| `/sdd` | `/deliver` |
+| `/sdd-design` | `/design` |
+| `/sdd-plan` | `/plan` |
+| `/sdd-implement` | `/implement` |
+| `/sdd-debug` | `/diagnose` |
+| `/sdd-code-review` | `/code-review` |
+| `/sdd-acceptance-review` | `/verify` |
+
+`/mini-sdd` has been retired. To review a change without an automatic fix round, run the standalone skills individually. The names `/sharp-me`, `/writing-agents`, and `/writing-humans` are unchanged.
 
 ## Quick install
+
+Back up any existing skills that share a name with [these skills](./README.md#standalone-skills) or `deliver`. The installer replaces matching folders.
 
 **macOS / Linux / WSL / git-bash**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.sh | bash
 ```
 
 **Windows (PowerShell 5.1 or 7+)**
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.ps1)))
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.ps1)))
 ```
 
 The wizard asks for:
@@ -26,18 +44,18 @@ Clients sharing a folder (like `.agents/skills`) are grouped and written once. `
 To inspect before running, clone and run locally (skips network):
 
 ```bash
-git clone https://github.com/nushey/sdd-flow
-bash sdd-flow/scripts/install.sh   # or .\sdd-flow\scripts\install.ps1
+git clone https://github.com/nushey/engineering-skills
+bash engineering-skills/scripts/install.sh   # or .\engineering-skills\scripts\install.ps1
 ```
 
 ## Native plugins
 
 | Client | Command |
 |--------|---------|
-| Claude Code | `/plugin marketplace add nushey/sdd-flow`, then `/plugin install sdd-flow@sdd-flow` |
-| Gemini CLI | `gemini extensions install https://github.com/nushey/sdd-flow` |
-| Cursor | Customize → Rules → Add Rule → Remote Rule (GitHub), pointing at `https://github.com/nushey/sdd-flow` |
-| Others | `npx skills add nushey/sdd-flow` (skills only) |
+| Claude Code | `/plugin marketplace add nushey/engineering-skills`, then `/plugin install engineering-skills@engineering-skills` |
+| Gemini CLI | `gemini extensions install https://github.com/nushey/engineering-skills` |
+| Cursor | Customize → Rules → Add Rule → Remote Rule (GitHub), pointing at `https://github.com/nushey/engineering-skills` |
+| Others | `npx skills add nushey/engineering-skills` (skills only) |
 
 For Codex, use the Quick install wizard and select Codex.
 
@@ -46,12 +64,12 @@ For Codex, use the Quick install wizard and select Codex.
 Pass client and scope flags directly (useful in CI):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.sh \
+curl -fsSL https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.sh \
   | bash -s -- --client cursor,codex --global
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.ps1))) -Client cursor,codex -Global
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.ps1))) -Client cursor,codex -Global
 ```
 
 | Flag (bash) | PowerShell | Meaning |
@@ -84,18 +102,18 @@ Notes:
 
 - `~` is your user home. A global Codex install in Windows PowerShell writes to `$HOME\.agents\skills\` (typically `%USERPROFILE%\.agents\skills\`).
 - `$CLAUDE_CONFIG_DIR` overrides the Claude Code global destination. `$XDG_CONFIG_HOME` overrides `~/.config` for OpenCode and for Devin on macOS/Linux. The installer uses `$CODEX_HOME` to check for a Codex plugin and clean up retired agents.
-- Local Windsurf/Devin installs also write `.devin/rules/sdd.md` and `.windsurfrules`. Turn on **Subagents (Preview)** in settings for isolated subagents.
+- Local Windsurf/Devin installs also write `.devin/rules/engineering-skills.md` and `.windsurfrules`. Turn on **Subagents (Preview)** in settings for isolated subagents.
 - `universal` covers any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, etc.).
 
-## Before using `/sdd` or `/mini-sdd`
+## Before using `/deliver`
 
-- Add `AGENTS.md` at each project root (sdd-flow reads it and never creates it, even on global installs).
-- Use a git repository with at least one commit (no remote or `gh` CLI required).
-- Prefer a client with subagents so reviews and large task groups stay isolated. Without them, everything runs in-session. No registered subagent roles are needed.
+- `AGENTS.md` is optional. The workflow follows existing project instructions and never creates or modifies that file.
+- Work in a git repository with at least one commit. No remote or GitHub CLI is needed.
+- Use a client that supports isolated reviewers. The workflow can also delegate independent implementation work in parallel. No registered subagent roles are needed.
 
 ## Updating
 
-Re-run the install command. It updates changed files, leaves unchanged ones untouched, and cleans up retired files listed in `.sdd-flow-manifest`.
+Run the same install command again. It replaces what it installed before and keeps files whose content hasn't changed. It also removes the role subagents that 0.10.x and earlier installed, but only the ones listed in their folder's `.sdd-flow-manifest`.
 
 ## Troubleshooting
 
@@ -103,22 +121,22 @@ Re-run the install command. It updates changed files, leaves unchanged ones unto
 |---------|-----|
 | `--client is required in non-interactive mode` | Pass `--client <name>`, or run in a terminal for the wizard. |
 | Skills don't show up | Restart the client so it rescans skill folders. |
-| `AGENTS.md missing` | Add `AGENTS.md` at the project root. |
-| `replacing these paths, which differ from sdd-flow and were not installed by it` | A same-named file already existed; back it up if needed. |
-| `the cache at ... was cloned from ..., not ...` | Cache points to another `--source`; delete it or set `SDD_FLOW_CACHE`. |
+| `/deliver` can't resume a spec that has `scope.md` and `tasks/` | Specs in that format aren't migrated. Finish them with 0.10.x, as described in [Upgrading from 0.10.x](./README.md#upgrading-from-010x). |
+| `replacing these paths, which differ from engineering-skills and were not installed by it` | A same-named file already existed; back it up if needed. |
+| `the cache at ... was cloned from ..., not ...` | Cache points to another `--source`; delete it or set `ENGINEERING_SKILLS_CACHE`. |
 | `git fetch/checkout/clone failed; nothing was installed` | Fix network or local cache changes and retry. |
 | Installed in the wrong project | Pass `--target <dir>` (bash) or `-Target <dir>` (PowerShell). |
-| Want to push or open a PR | Do it yourself: kits end with local commits. |
+| Want to push or open a PR | Publish separately. `/deliver` ends with local commits. |
 
 ## Uninstall
 
-Each target folder contains a `.sdd-flow-manifest` listing what was installed. Delete those paths and the manifest while keeping the folder intact (it may hold other skills).
+Each target folder contains a `.engineering-skills-manifest` listing what was installed. Delete those paths and the manifest while keeping the folder intact (it may hold other skills).
 
 Example for a local `.agents/skills/` install:
 
 ```bash
 cd .agents/skills
-xargs rm -rf < .sdd-flow-manifest && rm .sdd-flow-manifest
+xargs rm -rf < .engineering-skills-manifest && rm .engineering-skills-manifest
 ```
 
 Repeat for every folder in [Where files go](#where-files-go) with a manifest (local Windsurf/Devin also writes manifests in `.devin/rules/` and the project root). On Windows, use `Remove-Item` on the listed paths.
