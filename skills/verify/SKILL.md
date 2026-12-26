@@ -1,197 +1,138 @@
 ---
 name: verify
 description: >
-  Delegate verification of an implementation against a ticket, plan, or supplied
-  acceptance criteria to an isolated subagent. Prioritize the ticket when it
-  conflicts with the plan; ask for missing criteria when neither exists. Save
-  acceptance-review.md under .spec/ without fixing the implementation.
-  Use code-review for technical quality.
+  Verify an implementation against a ticket, plan, or user-supplied acceptance
+  criteria, against the system's established business logic, and for business
+  decisions taken without agreement (including code choices with business
+  impact). Runs in an isolated subagent when the current session holds the
+  implementation. Saves acceptance-review.md under .spec/ without modifying
+  code. Use code-review for code quality, standards, and principles.
 ---
 
 # verify
 
-Verify fulfillment of requirements using actual implementation and behavior as
-evidence. When invoked directly, follow the Invoking agent workflow. When
-assigned the delegated reviewer role, follow the Reviewer workflow instead.
+Verify requirements fulfillment, alignment with the system's business logic, and
+validity of business decisions using actual implementation and behavior as
+evidence. Leave code quality, design, standards, and test quality to
+`code-review`.
 
-Neither role fixes the implementation, creates branches, commits, or publishes
-changes. Writing the report is part of the review.
+Read-only: never fix the implementation, create branches, commit, or push.
+Writing `acceptance-review.md` is part of the review.
 
-## Invoking agent: prepare and delegate
+When invoked directly, follow **Setup and delegation**. When assigned as a
+delegated reviewer, follow **Reviewer workflow**.
 
-1. Establish the review target and requirements sources. Read the ticket and its
-   acceptance criteria when available, and the plan when available. Review both
-   if supplied; the ticket takes precedence where they conflict. If neither
-   exists, use criteria already supplied by the user; if none were supplied,
-   ask for them and wait before proceeding. Never invent criteria or infer them
-   from code. Resolve ambiguous scope or missing requirements before delegation.
-2. For a plan with `AC-NNN` IDs whose `history.md` records a `## Base commit`,
-   use `plan.md` and its `AC-NNN` IDs alongside any original request, ticket
-   and acceptance criteria supplied by the workflow. Use an explicit
-   `<base>..<end>` commit range as the implementation target. Read the persisted
-   base from `history.md`. Take the end commit from the invoking workflow when it
-   supplies one; otherwise establish it explicitly with the user. The base alone
-   does not define the range or trigger a review. A supplied ticket retains
-   precedence over conflicting plan points.
-3. Resolve the report destination. When a plan exists, use its folder under
-   `.spec/`; otherwise create `.spec/<topic>/` for this review, including
-   `.spec/` when absent. The report is always `acceptance-review.md`.
-4. Prepare a self-contained prompt preserving the original query alongside the
-   refined request. Make the target, sources, and constraints explicit without
-   changing intent, adding requirements, or prescribing findings. Do not pass
-   the implementer's conclusions as evidence. Delegate through an available
-   mechanism that gives the reviewer a fresh context with only this prompt.
-   Require it to read this skill. No registered reviewer role is required.
-   If isolated delegation is unavailable, report that limitation and stop;
-   do not review in the invoking agent's context.
-5. Wait for the reviewer, then deliver its findings, compliance results,
-   limitations, and saved report path. Do not silently drop findings or turn
-   unverified behavior into a success claim. If information is missing, ask the
-   user, wait, and relay the answer to the reviewer.
+## Setup and delegation
 
-Pass concrete values in the delegation prompt:
-
-```text
-Role: Reviewer executing this delegated request. Load the skill below and follow
-its Reviewer workflow yourself; do not spawn another reviewer.
-Project root: <absolute path>
-Skill path: <absolute path to this SKILL.md>
-Original user query: <verbatim query>
-Refined review request: <clear request preserving intent>
-Review target: <absolute file paths, uncommitted changes, or exact diff/commit range>
-Acceptance sources: <all supplied sources, including original change request, ticket, plan paths and user criteria>
-Relevant context: <applicable constraints and reference paths, when supplied>
-Report destination: <absolute path to acceptance-review.md in the resolved folder>
-```
-
-Omit `Relevant context` when inapplicable. Sources define requirements;
-implementation and tests provide evidence. Inspect both rather than relying on
-the prompt alone.
+1. **Resolve target and acceptance sources.** Identify all supplied sources,
+   including the original change request, ticket, plan and user criteria.
+   If neither ticket nor plan exists and no criteria were supplied, ask and
+   wait. Never invent criteria or infer them from code.
+   For a plan with `AC-NNN` IDs whose `history.md` records `## Base commit`,
+   include the plan's `AC-NNN` IDs alongside those sources and an explicit
+   `<base>..<end>` commit range. Take the end from the caller or agree on it
+   with the user. Never infer it from the base alone.
+2. **Resolve report path.** Use `acceptance-review.md` inside the plan's folder
+   under `.spec/`, or `.spec/<topic>/` when no plan exists.
+3. **Isolate when biased.** If this session holds the implementation work or the
+   implementer's conclusions, delegate to one fresh-context subagent using the
+   harness's delegation mechanism (no registered reviewer role needed). Instruct
+   it to read this skill and execute **Reviewer workflow** without re-delegating.
+   Pass the original user query, exact review target, acceptance sources,
+   `history.md` path (if any), relevant constraints, and report path — never the
+   implementer's conclusions as evidence. Otherwise run **Reviewer workflow**
+   here. If delegation is needed but unavailable, run **Reviewer workflow** here
+   and note the lack of isolation in limitations.
+4. **Deliver results.** Relay any question from a delegated reviewer to the user
+   and return the answer. Deliver compliance results, findings, limitations, and
+   the saved report path without dropping findings or turning unverified behavior
+   into a pass.
 
 ## Reviewer workflow
 
-Perform the review yourself; do not delegate again. If the target, requirements,
-or other required information are unclear or missing, return the specific question
-to the invoking agent and wait instead of assuming an answer or asking the user
-directly.
+Perform the review yourself; do not delegate again. If the target or
+requirements are missing or ambiguous, return the specific question to the
+invoking agent (or ask the user) and wait.
 
-### Establish requirements and inspect behavior
+### 1. Establish requirements and system business logic
 
-Read all supplied acceptance sources. When a plan is supplied, check it for
-omissions against the original requirements. Preserve requirement IDs or
-cite the relevant passage for prose requirements. Never invent additional
-criteria. Document conflicting plan points and
-evaluate compliance against the ticket for those conflicts. Do not treat a
-conflicting plan point as an additional binding requirement. Never infer
-requirements from the implementation.
+- Read all supplied sources, including the original request, and check for
+  requirements omitted from the plan. Preserve criterion IDs or cite exact
+  passages. Document ticket/plan conflicts and evaluate
+  conflicts against the ticket only. Never infer requirements from the code under
+  review, and do not treat developer summaries or plan checkboxes as proof.
+- Read applicable root instruction files (`AGENTS.md`, etc.) and use any skills
+  or context tools they require for the reviewed paths.
+- Treat business rules the system already establishes as binding unless an
+  **agreed decision** explicitly changes them. A decision is **agreed** only
+  when stated in the ticket, recorded as a decision in the approved plan,
+  or recorded as a non-assumed `Decisions` entry in `history.md`.
+  For every domain behavior the change makes or touches — calculations,
+  rounding, states and transitions, validations, permissions, defaults, filters,
+  side effects — inspect how the system already decides the same thing across
+  the same entity, sibling flows, domain invariants, shared helpers, and project
+  rules. Cite each rule with `path:line`.
 
-For a plan reviewed against a `<base>..<end>` range, keep plan criteria and the
-supplied commit range separate; developer reports and recorded AC statuses do
-not prove compliance.
+### 2. Verify fulfillment and business decisions
 
-Read applicable `AGENTS.md` and any other agent instruction file at the project
-root, load the skills and invoke the context tools they require for the reviewed
-paths. Inspect the requested target, relevant callers and dependencies, and
-trace each requirement through implementation and tests. For a diff, inspect
-changed behavior in context. Keep research proportional and do not report
-unrelated pre-existing issues.
+Trace each requirement and touched business rule through the implementation,
+relevant callers, and tests. Keep research proportional; do not report unrelated
+pre-existing issues.
 
-### Verify fulfillment
+- **Requirement fulfillment:** flag missing, incomplete, or incorrect behavior
+  against the ticket, plan points, or criteria.
+- **Business-logic divergence:** flag behavior that contradicts an established
+  system rule without an agreed decision.
+- **Unagreed business decisions (including code decisions with business
+  impact):** actively inspect implementation choices that look like routine
+  coding or defensive handling — silent fallbacks (`?? 0`, default returns),
+  swallowing or skipping errors/records, implicit defaults, sort order or
+  tie-breakers, date/timezone or inclusive/exclusive boundaries, caps/limits,
+  filtering, deduplication, status choices, and edge-case behavior. Flag any
+  code choice that silently chooses business behavior without support from an
+  established rule or an agreed decision as `Unagreed decision`.
+- **Evidence and execution:** use tests only as behavioral evidence. Use each
+  criterion's verification guidance when present. Independently run the
+  smallest relevant executable check allowed by project rules and record
+  commands and results; code inspection alone does not prove execution. Mark
+  insufficiently evidenced behavior `Not verified` rather than passing or
+  failing it.
 
-- Identify requested behavior that is missing or implemented incorrectly and
-  plan points that were not implemented correctly.
-- Identify added business decisions unsupported by the request, criteria, or
-  confirmed existing rules: calculations, rounding, filters, defaults, caps,
-  fallbacks, and edge-case behavior.
-- Use tests as evidence of required behavior. Do not turn this into an evaluation
-  of internal test quality, Clean Code, or SOLID; those belong to code review.
-- Use each criterion's `Verification` guidance when present. Independently
-  check the outcome with the smallest relevant executable check allowed by
-  project rules. Never build when forbidden. Record commands and results.
-  A proposed check or code inspection alone cannot prove runtime behavior.
+### 3. Write the report and stop
 
-Mark insufficiently evidenced behavior as not verified, rather than declaring it
-functional or defective. Tests and implementation do not create requirements.
+Write `acceptance-review.md` to the resolved path (creating parent folders as
+needed) in the user's language, keeping the section headings, status values,
+severity labels, and contract markers below in English:
 
-### Save the report and stop
-
-Write the report in the user's language to the supplied `acceptance-review.md`
-path, creating its parent folder when needed. Use the following report structure
-and section order. Keep headings, column names, severity labels, status values,
-and field names as shown; write their content in the user's language.
+- `Scope`: exact target reviewed (files, uncommitted changes, or commit range),
+  requirement sources, and any ticket/plan conflicts with their resolution.
+- `Coverage`: every supplied requirement/criterion (preserving ID or cited
+  passage), status (`Met`, `Not met`, or `Not verified`), and concrete evidence
+  (reference, finding ID, or missing evidence). Explain ticket precedence on
+  conflicting plan points. Include full coverage even when there are no
+  findings.
+- `Findings`: ordered `Critical`, `High`, `Medium`, `Low`, numbered `F-001`,
+  `F-002`, … (or `No confirmed findings` when none). Each finding must include:
+  severity, `Criteria` (source ID/passage, `Established rule (<path:line>)`, or
+  `Unagreed decision`), file/location, expected vs observed behavior, concrete
+  evidence, impact, and smallest correction.
+  - Business-decision findings (`Established rule (<path:line>)` and
+    `Unagreed decision`) always surface for user direction (keep vs align),
+    regardless of severity.
+- `Checks and limitations`: executed commands and results; material coverage
+  gaps, missing evidence, and open questions (never put unverified items in
+  confirmed findings).
 
 #### Severity
 
-Use the same impact scale in both review skills:
+Assign from evidenced requirement or business impact, not hypotheticals:
 
 | Severity | Meaning |
 |---|---|
-| Critical | A demonstrated defect causes system-wide failure, catastrophic data loss, or broad security compromise. |
-| High | A demonstrated defect breaks a core flow or materially compromises security or data integrity. |
-| Medium | A confirmed problem has localized behavioral impact or materially impairs maintainability or test reliability. |
-| Low | A confirmed readability, convention, or maintainability issue has limited impact and no demonstrated functional failure. |
+| Critical | Causes system-wide failure, catastrophic data loss, or broad security compromise. |
+| High | Breaks a core requirement or flow, violates a core business rule, or materially compromises data integrity or security. |
+| Medium | Localized requirement gap, edge-case mismatch, or localized business-logic divergence. |
+| Low | Minor requirement or business-rule discrepancy with limited impact. |
 
-Assign severity from the evidenced impact, not hypothetical consequences. This
-scale classifies acceptance findings; it does not add technical quality checks.
-
-#### Report template
-
-```markdown
-# Acceptance review
-
-## Scope
-
-<Exact files, uncommitted changes, or diff/commit range reviewed; requirements
-sources; ticket/plan conflicts and their resolution.>
-
-## Coverage
-
-| Criteria | Status | Evidence |
-|---|---|---|
-| <source ID or relevant passage> | <Met, Not met, or Not verified> | <supporting reference, finding ID, or missing evidence> |
-
-## Findings
-
-| # | Severity | Criteria | File | What's wrong |
-|---|---|---|---|---|
-| F-001 | <severity> | <source ID or relevant passage> | <file:line when available> | <concise confirmed mismatch> |
-
-## Evidence
-
-### F-001 — <finding title>
-
-- Expected: <requirement, its source, and criterion ID or relevant passage>
-- Observed: <actual implementation or behavior>
-- Evidence: <concrete code, input, caller, or execution result demonstrating the mismatch>
-- Impact: <concrete consequence>
-- Suggested correction: <smallest change addressing the mismatch>
-
-## Checks and limitations
-
-### Checks
-
-<Executed commands and results.>
-
-### Limitations and open questions
-
-<Material coverage limitations, missing evidence, and unresolved questions.>
-```
-
-Coverage must include every supplied requirement or requested behavior, preserving
-its ID or citing its passage. Use only `Met`, `Not met`, or `Not verified` as status
-values. Provide supporting evidence for `Met`, link the confirmed finding for
-`Not met`, and state the missing evidence for `Not verified`. Explain ticket
-precedence for conflicting plan points in their coverage evidence.
-
-Order findings by severity: `Critical`, `High`, `Medium`, `Low`. Number them
-`F-001`, `F-002`, and so on in report order. Each Findings row must have one matching
-Evidence subsection with the same ID.
-
-If no findings are supported, replace the Findings table with
-`No confirmed findings` and leave Evidence without finding entries. Still report
-coverage, checks, and limitations; do not claim the entire system is correct.
-Missing evidence and unresolved questions belong in Coverage and Limitations and
-open questions, not in the confirmed findings table.
-
-Return the compliance results, findings, limitations, and saved path to the
-invoking agent. Stop; corrections require a separate implementation request.
+Return compliance results, findings, limitations, and the saved report path to
+the invoking agent (or user), then stop; fixes require a separate request.

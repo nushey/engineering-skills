@@ -1,24 +1,27 @@
 ---
 name: writing-agents
 description: >
-  Create or revise agent instructions such as AGENTS.md, SKILL.md, system
-  prompts and reusable prompts. Use when these instructions are the requested
-  deliverable. Routine workflow artifacts follow their own templates.
-  For text intended for people, use writing-humans.
+  Create and revise instructions that agents execute: AGENTS.md and other
+  agent instruction files, SKILL.md, system prompts, and reusable prompts.
+  Apply when the user asks to write or improve such instructions, or when one
+  of them is the main output of a writing task, without requiring an explicit
+  invocation or an existing draft. Preserve requirements, behavior, and
+  evidence. For content intended for people to understand, use writing-humans.
 ---
 
 # Writing agents
 
-Make instructions concise, clear, and usable by agents.
+Make instructions and operational content concise, clear, and usable by agents.
 Preserve what the agent must do, when it must do it, and under which constraints,
 along with the context and evidence it needs. Reduce wording only when it
 preserves that precision.
 
 ## Choose by purpose
 
-Use this skill for instructions agents execute and the context they need to
-apply them. For plans, briefs, diagnoses, histories, delegation messages and
-review reports produced during a workflow, follow that workflow's own contract.
+Use this skill for instructions agents execute and for the context, decisions,
+and evidence those instructions carry. Artifacts that a workflow produces with
+its own template, such as this plugin's plans, briefs, diagnoses, histories,
+and review reports, follow that workflow's contract instead.
 
 Choose by the content's consumer and purpose, not its author, file extension,
 or technical vocabulary. A README explaining a system to people or an explanation
@@ -111,11 +114,11 @@ For creation, compare the result with the request and sources. Check that it
 covers the required directives and operational content without unsupported
 additions. No original text or before/after inventory is required.
 
-For revision, rebuild the inventory from the result and compare it with the
-original. Each directive must remain represented, separately or merged, with the
-same scope, conditions, exceptions, and strength. Preserve operational context,
-decisions, evidence, state, and uncertainty. Restore any lost detail and remove
-unsupported additions introduced during editing.
+For revision, the result is complete when each directive of the original
+remains represented, separately or merged, with the same scope, conditions,
+exceptions, and strength, and its operational context, decisions, evidence,
+state, and uncertainty survive. Restore any lost detail and remove unsupported
+additions introduced during editing.
 
 In both modes, check sequence, output formats, references, and the distinction
 between facts, hypotheses, decisions, and instructions. Preserve required

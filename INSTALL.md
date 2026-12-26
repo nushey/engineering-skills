@@ -9,6 +9,7 @@ Before installing Engineering Skills, uninstall the old plugin or remove the old
 | Previous command | Current command |
 |---|---|
 | `/sdd` | `/deliver` |
+| `/sdd-design` | `/design` |
 | `/sdd-plan` | `/plan` |
 | `/sdd-implement` | `/implement` |
 | `/sdd-debug` | `/diagnose` |
@@ -33,14 +34,14 @@ curl -fsSL https://raw.githubusercontent.com/nushey/engineering-skills/main/scri
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.ps1)))
 ```
 
-The installer asks two things:
+The wizard asks for:
 
-1. **Scope:** global (every project on this machine) or local (the current project).
-2. **Clients:** pick one or more with ↑↓ and Space, then press Enter.
+1. **Scope:** global (every project) or local (current project).
+2. **Clients:** select with ↑↓ and Space, then press Enter.
 
-Clients that share a skills folder, such as `.agents/skills`, are grouped together: the skills are written once and all of them use it. `[detected]` marks clients found on your machine. `[plugin installed]` means the native plugin is already there; installing the script copy too is allowed.
+Clients sharing a folder (like `.agents/skills`) are grouped and written once. `[detected]` marks installed clients; `[plugin installed]` marks clients that already have the native plugin (installing via script too is allowed).
 
-To read the script before running it, clone the repo and run it from there. It uses the local copy and skips the network:
+To inspect before running, clone and run locally (skips network):
 
 ```bash
 git clone https://github.com/nushey/engineering-skills
@@ -60,7 +61,7 @@ For Codex, use the Quick install wizard and select Codex.
 
 ## Without the wizard
 
-Pass a client and a scope to skip the questions, for example in CI:
+Pass client and scope flags directly (useful in CI):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.sh \
@@ -73,12 +74,12 @@ curl -fsSL https://raw.githubusercontent.com/nushey/engineering-skills/main/scri
 
 | Flag (bash) | PowerShell | Meaning |
 |-------------|------------|---------|
-| `--client`, `-c` | `-Client` | One or more clients, comma-separated, or `all`. |
-| `--global`, `-g` | `-Global` | Install for your user, in every project. |
+| `--client`, `-c` | `-Client` | Comma-separated client names, or `all`. |
+| `--global`, `-g` | `-Global` | Install for your user (every project). |
 | `--local`, `-l` | `-Local` | Install in the current directory. |
-| `--target`, `-t` | `-Target` | Install in another project directory. Ignored with `--global`. |
+| `--target`, `-t` | `-Target` | Install in another directory (ignored with `--global`). |
 
-`--global` and `--local` can't be combined. If you pass only `--client`, the installer still asks for the scope, or installs locally when there is no terminal to ask in.
+`--global` and `--local` can't be combined. With only `--client`, the installer prompts for scope (or defaults to local without a terminal).
 
 Client names: `claude`, `gemini`, `codex`, `opencode`, `kilo`, `cursor`, `windsurf` (alias `devin`), `antigravity`, `copilot`, `universal`.
 
@@ -86,23 +87,23 @@ Client names: `claude`, `gemini`, `codex`, `opencode`, `kilo`, `cursor`, `windsu
 
 | Client | Skills (local / global) |
 |--------|-------------------------|
-| `claude` | `.claude/skills/` / `~/.claude/skills/` |
-| `gemini` | `.agents/skills/` / `~/.gemini/skills/` |
-| `codex` | `.agents/skills/` / `~/.agents/skills/` |
-| `opencode` | `.agents/skills/` / `~/.config/opencode/skills/` |
-| `kilo` | `.agents/skills/` / `~/.kilo/skills/` |
-| `cursor` | `.agents/skills/` / `~/.cursor/skills/` |
-| `windsurf` | `.devin/skills/` / `~/.config/devin/skills/` |
-| `antigravity` | `.agents/skills/` / `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` |
-| `copilot` | `.github/skills/` / `~/.copilot/skills/` |
+| `claude` | `.claude/skills/` / `~/.claude/skills/` ([Claude Code](https://code.claude.com/docs/en/skills)) |
+| `gemini` | `.agents/skills/` / `~/.gemini/skills/` ([Gemini CLI](https://geminicli.com/docs/cli/skills/)) |
+| `codex` | `.agents/skills/` / `~/.agents/skills/` ([Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)) |
+| `opencode` | `.agents/skills/` / `~/.config/opencode/skills/` ([OpenCode](https://opencode.ai/docs/skills/)) |
+| `kilo` | `.agents/skills/` / `~/.kilo/skills/` ([Kilo](https://kilo.ai/docs/customize/skills)) |
+| `cursor` | `.agents/skills/` / `~/.cursor/skills/` ([Cursor](https://cursor.com/docs/skills)) |
+| `windsurf` | `.devin/skills/` / `~/.config/devin/skills/` on macOS/Linux or `%APPDATA%\devin\skills\` on Windows ([Devin](https://docs.devin.ai/cli/extensibility/skills/overview.md#where-skills-live)) |
+| `antigravity` | `.agents/skills/` / `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` ([Antigravity](https://antigravity.google/docs/skills/)) |
+| `copilot` | `.github/skills/` / `~/.copilot/skills/` ([GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)) |
 | `universal` | `.agents/skills/` / `~/.agents/skills/` |
 
-A few notes:
+Notes:
 
-- Claude Code honors `$CLAUDE_CONFIG_DIR`, Codex honors `$CODEX_HOME`, and Opencode and Windsurf/Devin honor `$XDG_CONFIG_HOME`.
-- On Windows, `~` is your user profile, and Windsurf/Devin global files go to `%APPDATA%\devin\`.
-- Windsurf/Devin also gets `.devin/rules/engineering-skills.md` and `.windsurfrules` on local installs. Subagents need **Subagents (Preview)** turned on in its settings.
-- `universal` is for any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, and others). `/deliver` runs there too, as long as the client can start subagents.
+- `~` is your user home. A global Codex install in Windows PowerShell writes to `$HOME\.agents\skills\` (typically `%USERPROFILE%\.agents\skills\`).
+- `$CLAUDE_CONFIG_DIR` overrides the Claude Code global destination. `$XDG_CONFIG_HOME` overrides `~/.config` for OpenCode and for Devin on macOS/Linux. The installer uses `$CODEX_HOME` to check for a Codex plugin and clean up retired agents.
+- Local Windsurf/Devin installs also write `.devin/rules/engineering-skills.md` and `.windsurfrules`. Turn on **Subagents (Preview)** in settings for isolated subagents.
+- `universal` covers any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, etc.).
 
 ## Before using `/deliver`
 
@@ -118,25 +119,24 @@ Run the same install command again. It replaces what it installed before and kee
 
 | Problem | Fix |
 |---------|-----|
-| `--client is required in non-interactive mode` | Pass `--client <name>`, or run the installer in a terminal to get the wizard. |
-| Skills don't show up | Restart the client so it scans its folders again. |
+| `--client is required in non-interactive mode` | Pass `--client <name>`, or run in a terminal for the wizard. |
+| Skills don't show up | Restart the client so it rescans skill folders. |
 | `/deliver` can't resume a spec that has `scope.md` and `tasks/` | Specs in that format aren't migrated. Finish them with 0.10.x, as described in [Upgrading from 0.10.x](./README.md#upgrading-from-010x). |
-| `replacing these paths, which differ from engineering-skills and were not installed by it` | A file with the same name already existed. The installer replaces it and lists it; back it up first if you need it. |
-| `the cache at ... was cloned from ..., not ...` | The cache belongs to another `--source`. Delete it or point `ENGINEERING_SKILLS_CACHE` to another folder. |
-| `git fetch/checkout/clone failed; nothing was installed` | Fix the network or the local changes in the cache, then retry. |
-| Installed in the wrong project | Use `--target /path/to/project` (bash) or `-Target` (PowerShell). |
-| `-Global` on Windows ignores `$env:HOME` | Expected: it always writes to your real user profile. Use `-Target <folder>` to test somewhere else. |
-| You want to push or open a PR | Publish separately. `/deliver` ends with local commits. |
+| `replacing these paths, which differ from engineering-skills and were not installed by it` | A same-named file already existed; back it up if needed. |
+| `the cache at ... was cloned from ..., not ...` | Cache points to another `--source`; delete it or set `ENGINEERING_SKILLS_CACHE`. |
+| `git fetch/checkout/clone failed; nothing was installed` | Fix network or local cache changes and retry. |
+| Installed in the wrong project | Pass `--target <dir>` (bash) or `-Target <dir>` (PowerShell). |
+| Want to push or open a PR | Publish separately. `/deliver` ends with local commits. |
 
 ## Uninstall
 
-Each folder the installer wrote to has a `.engineering-skills-manifest` file that lists what it installed there. Delete those entries and the manifest, and leave the folder alone, since it may hold skills from other sources.
+Each target folder contains a `.engineering-skills-manifest` listing what was installed. Delete those paths and the manifest while keeping the folder intact (it may hold other skills).
 
-For example, for a local install in `.agents/skills/`:
+Example for a local `.agents/skills/` install:
 
 ```bash
 cd .agents/skills
 xargs rm -rf < .engineering-skills-manifest && rm .engineering-skills-manifest
 ```
 
-Repeat for every folder from [Where files go](#where-files-go) that has a manifest. A local Windsurf/Devin install also leaves one in `.devin/rules/` and one in the project root. On Windows, use `Remove-Item` with the same paths.
+Repeat for every folder in [Where files go](#where-files-go) with a manifest (local Windsurf/Devin also writes manifests in `.devin/rules/` and the project root). On Windows, use `Remove-Item` on the listed paths.

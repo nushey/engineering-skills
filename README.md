@@ -10,22 +10,23 @@
 
 ---
 
-Use any of the eight standalone skills on its own, or run `/deliver` to coordinate a larger change from idea to reviewed implementation. The skills follow project instructions such as `AGENTS.md` or `CLAUDE.md` and learn conventions from existing code and tests. Changes stay local.
+Use any standalone skill on its own, or run `/deliver` to coordinate a larger change from idea to reviewed implementation. The skills follow project instructions such as `AGENTS.md` or `CLAUDE.md` and learn conventions from existing code and tests. Changes stay local.
 
 ## Standalone skills
 
 | Command | What it does |
 |---------|--------------|
 | `/sharp-me <idea>` | Questions and refines an idea until it is well defined. Saves `brief.md`. |
+| `/design <request>` | Defines architecture, module boundaries, infrastructure and standards before planning. Saves `design.md`. |
 | `/plan <request>` | Adapts the plan to the change and explains how to verify each outcome. Saves `plan.md` without touching code. |
 | `/diagnose <issue>` | Finds and proves the root cause of a failure. Saves `diagnosis.md`. |
 | `/implement <plan>` | Implements a plan, in full or in part, and logs progress in `history.md`. Commits only when a calling skill asks it to. |
-| `/code-review <request>` | Reviews code quality, tests, conventions, bugs, and security in a separate subagent. Saves `code-review.md`. |
-| `/verify <request>` | Checks the implementation against the ticket, the plan, or criteria you give it, in a separate subagent. Saves `acceptance-review.md`. |
+| `/code-review <request>` | Reviews code quality, tests, conventions, bugs, security and data integrity. Saves `code-review.md`. |
+| `/verify <request>` | Checks requirements and established business rules, and flags business decisions made without agreement. Saves `acceptance-review.md`. |
 | `/writing-agents <request or text>` | Writes or improves instructions for agents without changing their behavior. |
 | `/writing-humans <request or text>` | Writes or improves text for people without changing its meaning. |
 
-You can combine skills as needed. For example, use `/diagnose` to investigate a bug, `/plan` to plan the fix, and `/implement` to execute the plan. These skills share files under `.spec/<name>/`. Both review skills report findings without changing code. The writing skills can also activate automatically during writing tasks.
+You can combine skills as needed. For example, use `/diagnose` to investigate a bug, `/plan` to plan the fix, and `/implement` to execute the plan. For new architecture, use `/design` before `/plan`. These skills share files under `.spec/<name>/`. Standalone reviews leave code untouched. They use a fresh reviewer when the session contains implementation work or conclusions, and disclose any lack of isolation. The writing skills can also activate automatically during writing tasks.
 
 ## Install
 
@@ -62,8 +63,8 @@ Start this workflow explicitly with `/deliver <feature>` or ask the agent to run
 2. **Refine**: if the idea has no clear outcome or scope, and there is no `brief.md` or `diagnosis.md` yet, `sharp-me` refines it into `brief.md`.
 3. **Plan**: `deliver` requests a structured plan with numbered tasks, affected files, dependencies, and a verification check for each acceptance criterion. You approve the plan before implementation. On resume, `deliver` reuses the recorded approval if the plan is unchanged.
 4. **Implement**: `implement` groups tasks and chooses whether to work directly or delegate. Independent groups can run in parallel. Tasks that change the same files or depend on each other run in order. Each task gets a commit with an `SDD-Task:` trailer so an interrupted run can resume.
-5. **Review**: `verify` checks the commits since the base commit against the approved plan and any available original request, ticket and acceptance criteria. This lets it catch requirements the plan missed. `code-review` reviews the same range.
-6. **Fix**: an unmet criterion, or a Critical or High finding, starts a fix round with `implement`, and both reviews run again. There are at most three rounds. A criterion that couldn't be verified doesn't start a round; it goes in the final report.
+5. **Review**: two isolated reviewers inspect the same commit range. `verify` checks the commits since the base commit against the approved plan and any available original request, ticket and acceptance criteria. `code-review` checks technical quality.
+6. **Fix**: you decide whether to keep or align each flagged business decision. Unmet criteria, Critical or High findings other than kept decisions, and decisions you choose to align trigger up to three rounds of fixes and reviews. Unverified criteria appear in the report without triggering a round.
 7. **Close**: commits `.spec/<slug>/` unless git ignores it, and reports the results.
 
 Where supported, `deliver` selects the model and effort for each group and review based on the work and its risks. Your instructions take precedence.

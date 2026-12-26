@@ -1,11 +1,11 @@
 ---
 name: plan
 description: >
-  Create a proportional implementation plan without writing code. Use when
-  the user asks to plan a change, design an approach before coding, or break
-  an epic into reviewable tasks. Uses a brief from sharp-me or a diagnosis
-  from diagnose when available. Stop after the plan. Also loaded by
-  other skills as their planner.
+  Create a proportional implementation plan without writing code. Plan changes
+  within the existing architecture or break an epic into reviewable tasks.
+  Use design first for new architecture or engineering standards. Use the
+  available brief, diagnosis or design as input. Stop after the plan.
+  Other skills can request a structured plan.
 ---
 
 # plan
@@ -21,30 +21,55 @@ code, create branches, commit or push.
 
 ## Inputs
 
-A `brief.md` from `sharp-me` or a `diagnosis.md` from `diagnose` is input, not a plan. When the user names one, or one was produced earlier in this conversation, read it, reuse its settled decisions, and write `plan.md` in the same `.spec/<name>/` folder. If more than one could apply, ask which.
+A `brief.md` (`sharp-me`), `diagnosis.md` (`diagnose`), or `design.md`
+(`design`) is input, not a plan. When one is named or was produced earlier
+in this conversation, read all applicable inputs in that `.spec/<name>/` folder,
+reuse their settled decisions, and write `plan.md` in the same folder. If
+multiple folders could apply, ask which.
 
-From a diagnosis, preserve the distinction between demonstrated causes, pending hypotheses, and missing evidence. Do not treat hypotheses as facts or approved decisions. Resolve missing evidence that blocks the plan with the user under section 2; do not reopen settled decisions. The plan fixes the demonstrated root cause at every affected point it lists. If an existing contract forces a symptom patch instead, raise it with the user before writing.
+From a diagnosis, keep demonstrated causes, pending hypotheses, and missing
+evidence distinct — never treat hypotheses as settled facts. Resolve missing
+evidence that blocks the plan with the user under section 2 without reopening
+settled decisions. Fix the demonstrated root cause at every affected point it
+lists; if an existing contract forces a symptom patch instead, raise it with the
+user first.
 
 ## 1. Research first
 
 Before asking anything, read what answers questions for you:
 
-1. Applicable project instructions, including `AGENTS.md` when present. Check conventions, testing setup, restrictions and required skills for affected paths.
-2. The affected area only, with precise searches. Do not scan the whole repository.
-3. Existing implementations to reuse or imitate: helpers, base classes, similar features already shipped. Note the dominant pattern of the module and plan inside it.
-4. Current documentation when the change depends on a library or external system.
+1. Applicable root instructions (including `AGENTS.md` when present) — conventions, testing setup,
+   forbidden patterns, and skills tied to specific paths.
+2. The affected area only, with precise searches (do not scan the whole repo).
+3. Existing implementations to reuse or imitate (helpers, base classes, similar
+   shipped features) and the module's dominant pattern.
+4. How the system already decides each business rule the change touches
+   (calculations, rounding, states, validations, permissions, defaults) across
+   the same entity, sibling flows, and shared helpers.
+5. Current documentation via available MCP/tools when the work depends on a
+   library or external system.
 
 ## 2. Ask only what changes the plan
 
-Ask only about unresolved scope, behavior, acceptance criteria, contracts,
-dependencies or architecture that research cannot settle. Leave internal choices
-to the executor. Group independent questions in a brief round. When an answer
-determines the direction, ask that question first and wait. Explain meaningful
-tradeoffs and recommend an option when the evidence supports it.
+Follow the project's architecture, conventions, and any input `design.md`
+without asking. Never ask the user about internal code implementation details
+(data structures, helper layout, local control flow) — those belong to the
+implementing agent and do not go in the plan.
 
-- If the user names a file you did not read, read it before continuing.
-- If the user says "just infer it", adopt your recommendations and record each one as an assumed decision in the plan.
-- A plan is ready only when no blocking decision is open. Known risks may stay documented; blocking decisions never pass to the implementer.
+Ask only what research and inputs cannot settle, and only for decisions that
+outlive this change or affect others: business rules, use cases, data/schema
+changes, configuration, public contracts, new dependencies, or departures from
+the architecture or infrastructure.
+
+Ask one question when it gates downstream choices, or a brief round when
+questions are independent, giving your recommendation, reasoning, and rejected
+alternative, then wait:
+
+- Read any file the user names before continuing.
+- If the user asks you to infer a decision, adopt your recommendation and record
+  it as assumed in the plan.
+- Blocking decisions never pass to the implementer; non-blocking risks may stay
+  documented.
 
 ## 3. Verify before writing
 
@@ -59,6 +84,7 @@ Resolve gaps through research or the questions in section 2.
 Make the plan usable without the original conversation. Scale the detail to the change.
 
 - State the goal and any non-obvious scope boundaries. Explain the approach, architectural constraints, behavior to preserve and existing implementations to reuse. Leave room for any solution that meets the constraints and criteria.
+- Cite each established business rule the change touches with `path:line` and state whether the plan keeps or changes it. Explain how the approach fits any supplied `design.md`.
 - Describe each acceptance criterion as observable behavior and give a check and the expected result. Prefer executable checks. When automation is impractical, describe the evidence a reviewer can inspect.
 - Record decisions, indicating which the user confirmed and which were assumed. Note known non-blocking risks.
 
@@ -99,11 +125,11 @@ Use this format for `deliver` and other calling skills. Omit empty `Bootstrap` a
 
 ### Execution context for both formats
 
-Include the following when applicable. In a structured plan, put these entries under `## Bootstrap`.
+Include the following when applicable. In a structured plan, use these as subsections under `## Bootstrap`.
 
-- **Skills to load** — required skills and the paths or decisions they govern.
-- **Context to refresh before coding** — what may have changed, where to check it and why it matters to the task.
-- **Post-implementation validations** — additional required checks and expected results.
+- **Skills to load** — skills required by project instructions and the paths or decisions they govern.
+- **Context to refresh before coding** — what may have changed, where to check it (path, URL or tool and inputs) and why it matters to the task.
+- **Post-implementation validations** — additional required commands or tools and expected results.
 
 Specify a particular tool and its inputs only when the project requires it
 or the information cannot be obtained another way. Distinguish required

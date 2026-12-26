@@ -25,7 +25,7 @@ silent. Never create or modify `AGENTS.md` as part of this flow.
 
 ## Setup
 
-1. **Slug:** if the user names a `brief.md` or `diagnosis.md`, or one was
+1. **Slug:** if the user names a `brief.md`, `diagnosis.md` or `design.md`, or one was
    produced earlier in this conversation, use its `.spec/` folder name.
    Otherwise derive a kebab-case slug from the request.
 2. **Base commit (before the branch check):** persist the full hash under `## Base commit` in `.spec/<slug>/history.md`, creating the folder and history when needed without changing existing entries or `plan.md`.
@@ -61,14 +61,16 @@ stops after the brief; that ends the skill, not this workflow: continue with Pla
 ## Plan
 
 1. Load `plan` and request a structured plan at `.spec/<slug>/plan.md`. It reads
-   any brief or diagnosis in that folder, resolves blocking decisions with
+   any brief, diagnosis or design in that folder, resolves blocking decisions with
    the user, writes the plan, and returns its summary.
 2. Present the summary and ask the user to approve the plan. Apply the changes
    the user requests to `plan.md` and ask again. Do not execute until the user
    approves. Record `Approved plan: <hash>` in `history.md` using
    `git hash-object --no-filters .spec/<slug>/plan.md` for the version the
-   user approved. Save the agreed clarifications alongside it and pass them
-   to each `implement` call, including on resume.
+   user approved. Record agreed clarifications missing from the plan under
+   `## Plan approval` in `history.md`, one `- Decisions: <clarification>` line
+   each. On resume, read them from there. Pass agreed clarifications to every
+   `implement` call.
 
 ## Execute
 
@@ -92,11 +94,14 @@ If `implement` reports a blocker, stop and pass it to the user verbatim.
 ## Review
 
 1. Take `<end>` as the full hash of `HEAD` after execution.
-2. Run `verify` and `code-review` on the same `<base>..<end>` range. Give
-   `verify` the approved `.spec/<slug>/plan.md` and all available original
-   sources, including the user's request, ticket and supplied acceptance
-   criteria. Ask it to check for requirements the plan omitted. Both reports
-   go to `.spec/<slug>/`.
+2. Run the **Reviewer workflow** of `verify` and `code-review` in separate
+   fresh contexts on the same `<base>..<end>` range. Give both reviewers the
+   original request and applicable constraints. Give `verify` the approved `.spec/<slug>/plan.md`,
+   `history.md` for agreed decisions, and all available original sources,
+   including the ticket and supplied acceptance criteria. Ask it to check
+   for requirements the plan omitted. Keep the implementer's conclusions
+   out of the review evidence. Both reports go to `.spec/<slug>/`.
+   Relay reviewer questions to the user and return the answers to the reviewer.
 3. Append this entry to `history.md`, numbering reviews from 1. Add the
    `Fix round` line only when Fix loop starts a round:
 
@@ -105,15 +110,23 @@ If `implement` reports a blocker, stop and pass it to the user verbatim.
 - Range: <base>..<end>
 - Acceptance: <Met, Not met, and Not verified counts>; <IDs not met or not verified>
 - Code review: <finding counts by severity>; <IDs of Critical and High findings>
+- Decisions: <finding ID> <one-line summary>: keep | align — <the user's reason>, for each business-decision finding
 - Fix round: <r>/3 — <report file> <finding ID>: <one-line summary>, for each triggering finding
 ```
 
 ## Fix loop
 
+First resolve acceptance findings marked `Established rule (<path:line>)` or
+`Unagreed decision` at any severity. For each unresolved finding, show the
+evidence and ask the user whether to keep the decision or align it with the
+rule. Record the answers on the `Decisions` line of the latest `## Review`
+entry. A kept decision is agreed and needs no fix.
+
 A review triggers a fix round when the acceptance review marks a criterion
-`Not met`, or either review reports a Critical or High finding. A `Not verified`
-criterion triggers no round; report it at Close. When the latest review
-triggers no round, go to Close. Otherwise:
+`Not met`, either review reports a Critical or High finding other than a kept
+decision, or the user chose to align a decision. A `Not verified` criterion
+triggers no round; report it at Close. When the latest review triggers no
+round, go to Close. Otherwise:
 
 1. Count the `Fix round` lines in `history.md`; the count persists across
    sessions. With 3 rounds recorded, start no fourth round: go to Close and
@@ -127,6 +140,7 @@ triggers no round, go to Close. Otherwise:
 4. Load `implement` with one point: the findings that triggered round `<r>`,
    by ID and report path. Supply point key `fix-<r>`. Follow Execute for
    execution choices, remaining inputs, full-suite validation and blockers.
+   Pass the user's answers on the `Decisions` line as clarifications.
 5. Repeat Review, then this step.
 
 ## Close

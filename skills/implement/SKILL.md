@@ -6,7 +6,7 @@ description: >
   to execute a plan from a file or the conversation. Supports the current
   session or isolated subagents, keeps cumulative execution history, and
   commits only under a commit policy supplied by its invoker. Planning,
-  debugging, and refinement belong to plan, diagnose, and sharp-me.
+  design, debugging and refinement belong to plan, design, diagnose and sharp-me.
 ---
 
 # implement
@@ -17,10 +17,15 @@ plan or use the original as an execution log. Create commits only under a
 commit policy supplied by the invoker (see **Commit policy**). Do not ask
 whether to commit.
 
-Choose internal implementation details such as naming, helper extraction and
-control flow using project conventions. Ask before making an unresolved
-decision that changes scope, behavior, public contracts, data, dependencies
-or architecture. Explain the tradeoffs and wait for the answer.
+Own internal code decisions such as naming, data structures, helper extraction
+and control flow. Follow project conventions without asking about these choices
+or logging them as decisions.
+
+Ask about unresolved decisions that affect scope, business rules, use cases,
+data or schema, configuration, public contracts, new dependencies, architecture
+or infrastructure. Reuse decisions settled by the plan, codebase or `design.md`.
+Explain alternatives and your recommendation, wait for direction and record it
+on `Decisions` in `history.md`. Mark it as assumed if asked to infer it.
 
 ## Invoked by another skill
 
@@ -151,8 +156,9 @@ limitation and ask how to proceed. The invoking agent delivers the combined resu
 
 ### Bootstrap
 
-Before coding, load the skills required for your assigned work and refresh
-the context it depends on. Check for drift against the plan. Use an equivalent
+In the session that writes the code, load the required skills and refresh
+the context for your assigned work before editing. Earlier reads during
+planning or prior runs do not count. Check for drift against the plan. Use an equivalent
 source when it supplies the same evidence and no specific tool is required.
 Honor explicit requirements in project instructions and approved plans,
 including existing plans that mandate particular tool calls. Report missing
@@ -197,7 +203,9 @@ After implementing each point under this policy:
 Verify each selected outcome against its expected behavior. Use the plan's
 `Verification` guidance or choose the smallest relevant executable check
 when none is supplied. Run applicable `Post-implementation validations`.
-Respect project restrictions, including build prohibitions.
+Respect project restrictions, including build prohibitions. Never delete,
+skip or weaken a test to make it pass. Change what a test asserts only when
+the plan or an agreed decision changes that behavior.
 Record checks and results on `Checks` and link evidence to each criterion on
 `ACs`. Use each criterion's ID when present or quote its original wording
 when it has no ID. Distinguish failures from missing evidence. Leave
@@ -214,7 +222,7 @@ omitting empty lines:
 ## Run <n> — <YYYY-MM-DD> — implement
 - Tasks: <plan label or wording> done, <plan label or wording> pending
 - ACs: <ID or wording> met — <evidence>; <ID or wording> unverified — <why>
-- Decisions: <agreed with the user during the run>
+- Decisions: <durable decisions agreed with the user or marked assumed>
 - Checks: <command or validation> → <result>
 ```
 
