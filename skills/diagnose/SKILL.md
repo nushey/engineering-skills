@@ -1,15 +1,15 @@
 ---
-name: sdd-debug
+name: diagnose
 description: >
   Investigate a bug or failure, prove its root cause with concrete evidence
   and trace affected callers and interacting modules. Explain what broke and
   why in a short diagnosis.md under .spec/ without modifying code. Use when the
   user asks to debug an issue, find why something fails, or trace a regression
-  or broken behavior. Do not plan or implement the fix; sdd-plan turns the
-  diagnosis into a fix plan.
+  or broken behavior. Do not plan or implement the fix. The plan skill
+  can use the diagnosis to plan the fix.
 ---
 
-# sdd-debug
+# diagnose
 
 Trace the failure to its root cause and map where it surfaces across callers
 and interacting modules. You may delegate independent read-only investigation.
@@ -51,4 +51,4 @@ Answer in chat with a short explanation anyone on the team can follow: what brok
 - **Evidence:** the execution trace, reproduction output, and `path:line` references supporting the diagnosis. State any missing evidence needed to confirm hypotheses. If the failure was not reproduced, explain the limitation and distinguish inspected paths from observed behavior.
 - **Affected points:** every location from section 2.
 
-Return the saved path and stop. Do not propose fix steps; `sdd-plan` reads the diagnosis and plans the fix.
+Return the saved path and stop. Do not propose fix steps; `plan` reads the diagnosis and plans the fix.

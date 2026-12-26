@@ -1,15 +1,15 @@
 {
-  "name": "sdd-flow",
-  "description": "Spec-driven development skills for AI coding agents: refine, plan, implement, and review changes, alone or chained by the SDD and Mini-SDD kits.",
+  "name": "engineering-skills",
+  "description": "Practical software engineering skills for coding agents. Use individual skills to refine ideas, diagnose bugs, plan, implement, review, verify, and write. Use deliver for end-to-end changes.",
   "owner": {
     "name": "Nahuel Zeballos",
     "email": "zeballosnahuelfd@gmail.com"
   },
   "plugins": [
     {
-      "name": "sdd-flow",
+      "name": "engineering-skills",
       "source": "./",
-      "description": "Spec-Driven Development: core skills to refine, plan, implement, and review, chained by the SDD and Mini-SDD kits through the .spec/ folder",
+      "description": "Practical software engineering skills for coding agents. Use individual skills to refine ideas, diagnose bugs, plan, implement, review, verify, and write. Use deliver for end-to-end changes.",
       "version": "0.11.0"
     }
   ]

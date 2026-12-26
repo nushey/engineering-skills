@@ -1,20 +1,19 @@
 ---
-name: mini-sdd
+name: deliver
 description: >
-  Mini-SDD kit: a lean spec-driven flow for a defined feature, bug fix, or
-  refactor. Triggered by "/mini-sdd". Chains the core skills in order:
-  sdd-plan, user approval, grouped execution with sdd-implement committing
-  each task, then sdd-acceptance-review and sdd-code-review. Reports the review
-  findings without a fix loop; the user decides what follows. Needs no
-  registered subagent roles.
+  Take a feature from idea to reviewed implementation. Use when the user
+  requests "/deliver", asks to take a feature end to end, or requests
+  spec-driven implementation ("let's spec this" or "use SDD"). Refine unclear
+  ideas with sharp-me, get approval for the plan, run implement with one
+  commit per task, run verify and code-review, and fix findings in up to
+  three rounds. No registered subagent roles are required.
 ---
 
-# Mini-SDD
+# Deliver
 
-Run these steps in order: Setup, Plan, Group the tasks, Execute, Review, and
-Close. This kit orders calls to the core skills and supplies their inputs; each
-core skill keeps its own contract. It does not refine the idea or fix review
-findings.
+Run these steps in order: Setup, Refine, Plan, Group the tasks, Execute,
+Review, Fix loop, and Close. This workflow orders calls to the core skills and
+supplies their inputs; each core skill keeps its own contract.
 
 ## Requirements
 
@@ -40,20 +39,30 @@ silent. Never create or modify `AGENTS.md` as part of this flow.
    - On another branch with foreign changes → stop and ask the user to commit or stash them. Switching would carry them onto the feature branch.
    - On another branch otherwise → check out `feature/<slug>`, creating it if missing. If Git refuses, stop and report its error.
 4. **Resume check:** if `.spec/<slug>/plan.md` exists, read it without
-   rewriting it. Skip plan creation. Reuse approval only when the latest
+   rewriting it. Skip Refine and plan creation. Reuse approval only when the latest
    `Approved plan` entry in `history.md` matches the current plan hash
    (Plan, step 2). Otherwise request approval as in that step. Resume from
    the recorded state:
    - A task with an `SDD-Task: <slug>/task-<n>` commit is done. While any task
      is pending, group and execute only the pending tasks.
-   - With no pending task, go to Close when the latest `## Review` entry's
-     `<end>` has no later change outside `.spec/<slug>/`, that is, when
+   - With no pending task, if the latest `## Review` entry records a fix round,
+     that round has not been reviewed yet: resume it at Fix loop, step 4.
+   - With no pending task and no open round, continue with Fix loop on the
+     latest `## Review` entry when its `<end>` has no later change outside
+     `.spec/<slug>/`, that is, when
      `git diff --quiet <end> HEAD -- . ':(exclude).spec/<slug>'` succeeds.
      Otherwise go to Review.
 
+## Refine
+
+Skip this step when `.spec/<slug>/` contains a `brief.md` or `diagnosis.md`, or
+when the request already defines its outcome and scope. Otherwise load
+`sharp-me` and have it save the brief to `.spec/<slug>/brief.md`. `sharp-me`
+stops after the brief; that ends the skill, not this workflow: continue with Plan.
+
 ## Plan
 
-1. Load `sdd-plan` with `.spec/<slug>/plan.md` as the plan path. It reads any
+1. Load `plan` with `.spec/<slug>/plan.md` as the plan path. It reads any
    brief or diagnosis in that folder, resolves blocking decisions with the
    user, writes the plan, and returns its summary.
 2. Present the summary and ask the user to approve the plan. Apply the changes
@@ -61,11 +70,11 @@ silent. Never create or modify `AGENTS.md` as part of this flow.
    approves. Record `Approved plan: <hash>` in `history.md` using
    `git hash-object --no-filters .spec/<slug>/plan.md` for the version the
    user approved. Save the agreed clarifications alongside it and pass them
-   to each `sdd-implement` call, including on resume.
+   to each `implement` call, including on resume.
 
 ## Group the tasks
 
-Load `sdd-implement` and apply **Group independent work** to pending tasks.
+Load `implement` and apply **Group independent work** to pending tasks.
 Choose how to execute each group based on complexity, available context and
 the client's capabilities. Run independent groups in parallel when practical.
 Where configurable, choose model and effort to suit the work and its risks,
@@ -73,7 +82,7 @@ including reviews. Honor the user's choices.
 
 ## Execute
 
-Run `sdd-implement` with these inputs:
+Run `implement` with these inputs:
 
 - Plan path `.spec/<slug>/plan.md` and history path `.spec/<slug>/history.md`.
 - Points: the pending tasks by plan number, grouped as above.
@@ -84,33 +93,56 @@ Run `sdd-implement` with these inputs:
 - Run the project's full test suite on `feature/<slug>` after all groups'
   commits are present, when the suite exists and project rules allow it.
 
-If `sdd-implement` reports a blocker, stop and pass it to the user verbatim.
+If `implement` reports a blocker, stop and pass it to the user verbatim.
 
 ## Review
 
 1. Take `<end>` as the full hash of `HEAD` after execution.
-2. Load `sdd-acceptance-review` with `.spec/<slug>/plan.md` as the acceptance
-   source and `<base>..<end>` as the target, and `sdd-code-review` on the same
+2. Load `verify` with `.spec/<slug>/plan.md` as the acceptance
+   source and `<base>..<end>` as the target, and `code-review` on the same
    range. Both reports go to `.spec/<slug>/`.
-3. Append this entry to `history.md`, numbering reviews from 1:
+3. Append this entry to `history.md`, numbering reviews from 1. Add the
+   `Fix round` line only when Fix loop starts a round:
 
 ```markdown
 ## Review <k> — <YYYY-MM-DD>
 - Range: <base>..<end>
 - Acceptance: <Met, Not met, and Not verified counts>; <IDs not met or not verified>
 - Code review: <finding counts by severity>; <IDs of Critical and High findings>
+- Fix round: <r>/3 — <report file> <finding ID>: <one-line summary>, for each triggering finding
 ```
 
-Do not fix the findings; report them at Close and let the user decide.
+## Fix loop
+
+A review triggers a fix round when the acceptance review marks a criterion
+`Not met`, or either review reports a Critical or High finding. A `Not verified`
+criterion triggers no round; report it at Close. When the latest review
+triggers no round, go to Close. Otherwise:
+
+1. Count the `Fix round` lines in `history.md`; the count persists across
+   sessions. With 3 rounds recorded, start no fourth round: go to Close and
+   report that the limit was reached.
+2. If a triggering finding shows that the plan itself is wrong, stop and ask
+   the user how to proceed. Never edit the plan.
+3. Record the `Fix round` line on the latest `## Review` entry, where `<r>` is
+   the next round number. Name each triggering finding by report file, ID, and
+   a one-line summary: both reports number findings from `F-001`, and the next
+   review overwrites them.
+4. Load `implement` with one point: the findings that triggered round `<r>`,
+   by ID and report path. Supply point key `fix-<r>`, choose the execution
+   mode, model, and effort as for a group, and supply the other inputs listed
+   in Execute, including the full test suite clarification. A blocker stops the
+   workflow as in Execute.
+5. Repeat Review, then this step.
 
 ## Close
 
 1. If `git check-ignore -q .spec/<slug>` fails and `.spec/<slug>/` has
    uncommitted changes, stage only `.spec/<slug>/` and commit it with
    `docs(<slug>): record spec artifacts`.
-2. Report to the user: the plan path, the commit per task, the review results
-   with their report paths, every `Not met` and `Not verified` criterion, every
-   finding, and any blocker.
+2. Report to the user: the plan path, the commit per task and per fix round,
+   the review results with their report paths, the fix rounds used, every
+   `Not verified` criterion, every remaining finding, and any blocker.
 
 No step pushes, opens or updates pull requests, merges, or modifies remotes.
-Publishing is a separate action the user takes outside this kit.
+Publishing is a separate action the user takes outside this workflow.

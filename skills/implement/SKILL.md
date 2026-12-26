@@ -1,15 +1,15 @@
 ---
-name: sdd-implement
+name: implement
 description: >
   Implement an existing plan in full or by selected points and verify the
   results against its acceptance criteria. Use when the user asks
   to execute a plan from a file or the conversation. Supports the current
   session or isolated subagents, keeps cumulative execution history, and
   commits only under a commit policy supplied by its invoker. Planning,
-  debugging, and refinement belong to sdd-plan, sdd-debug, and sharp-me.
+  debugging, and refinement belong to plan, diagnose, and sharp-me.
 ---
 
-# sdd-implement
+# implement
 
 Follow the existing plan and the user's agreed clarifications. Resolve what is
 needed to implement it, then execute the selected points. Do not write a new
@@ -210,7 +210,7 @@ history writer appends one entry per run, preserving earlier entries and
 omitting empty lines:
 
 ```markdown
-## Run <n> — <YYYY-MM-DD> — sdd-implement
+## Run <n> — <YYYY-MM-DD> — implement
 - Tasks: <plan label> done, <plan label> pending
 - ACs: AC-001 met — <evidence>; AC-002 unverified — <why>
 - Decisions: <agreed with the user during the run>

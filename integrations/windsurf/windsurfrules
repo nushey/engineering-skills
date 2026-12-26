@@ -1,31 +1,24 @@
-# SDD — Spec-Driven Development (Windsurf / Devin Desktop)
+# Engineering Skills (Windsurf / Devin Desktop)
 
-> This file is installed by the sdd-flow installer at `.devin/rules/sdd.md`
-> (preferred) and `.windsurfrules` (legacy fallback).
->
-> sdd-flow is an Agent Skills pack, **not** an MCP server. The installer places
-> the 10 skills under `.devin/skills/` (or `~/.config/devin/skills/` globally).
+> The installer places this file at `.devin/rules/engineering-skills.md`
+> and `.windsurfrules` (legacy fallback). It installs the nine skills under
+> `.devin/skills/` or `~/.config/devin/skills/` globally.
 
 ## When to activate
 
-- The user says `/sdd <feature>`, "let's spec this", or "use SDD", or asks to
-  take a feature end to end: load the `sdd` skill.
-- The user says `/mini-sdd <change>`: load the `mini-sdd` skill.
+Load `deliver` when the user says `/deliver <feature>`, "let's spec this",
+or "use SDD", or asks to take a feature end to end.
 
-Follow the loaded kit's `SKILL.md`. Each kit only orders calls to the core
-skills and supplies their inputs; each core skill keeps its own contract.
+Follow the workflow in `deliver/SKILL.md`. Each skill keeps its own contract.
 
-## The kits
+## Delivery workflow
 
-- **`sdd`:** Setup → Refine with `sharp-me`, only when the idea has no defined
-  outcome or scope → Plan with `sdd-plan` → user approval → grouped execution
-  with `sdd-implement`, one commit per task → `sdd-acceptance-review` and
-  `sdd-code-review` → fix loop of up to 3 rounds → Close.
-- **`mini-sdd`:** Setup → Plan with `sdd-plan` → user approval → grouped
-  execution with `sdd-implement` → both reviews → Close. It reports the review
-  findings without fixing them; the user decides what follows.
+Refine the idea with `sharp-me` after setup only when the outcome or scope is
+unclear and there is no brief or diagnosis. Run `plan`, obtain user approval,
+and run `implement` with one commit per task. Run `verify` and `code-review`,
+follow the fix loop for up to three rounds, and close.
 
-The kit chooses when to delegate implementation. Independent groups can
+The workflow chooses when to delegate implementation. Independent groups can
 run in parallel. Both reviews run in isolated subagents. No registered
 subagent roles are required.
 
@@ -36,10 +29,9 @@ subagent roles are required.
   modify `AGENTS.md` as part of the flow.
 - The project must be a git repository with at least one commit; stop at the
   start otherwise.
-- Follow the kit's grouping and dependency rules. Commit each task separately.
+- Follow the workflow's grouping and dependency rules. Commit each task separately.
 - After the user approves the plan, never edit it. If the plan itself proves
   wrong, stop and ask the user.
 - Local closure only: no step pushes, opens pull requests, merges, or modifies
   remotes.
-- Re-running `/sdd` or `/mini-sdd` on an existing slug resumes where it left
-  off.
+- Re-running `/deliver` on an existing slug resumes where it left off.

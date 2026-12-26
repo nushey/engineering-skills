@@ -1,14 +1,14 @@
 ---
-name: sdd-acceptance-review
+name: verify
 description: >
   Delegate verification of an implementation against a ticket, plan, or supplied
   acceptance criteria to an isolated subagent. Prioritize the ticket when it
   conflicts with the plan; ask for missing criteria when neither exists. Save
   acceptance-review.md under .spec/ without fixing the implementation.
-  Use sdd-code-review for technical quality.
+  Use code-review for technical quality.
 ---
 
-# sdd-acceptance-review
+# verify
 
 Verify fulfillment of requirements using actual implementation and behavior as
 evidence. When invoked directly, follow the Invoking agent workflow. When

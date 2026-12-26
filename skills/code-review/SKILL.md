@@ -1,13 +1,13 @@
 ---
-name: sdd-code-review
+name: code-review
 description: >
   Delegate technical code review of files, changes, or a diff to an isolated
   subagent. Evaluate code and test quality, reuse, project conventions, bugs,
   security, and data integrity without fixing the implementation. Save
-  code-review.md under .spec/. Use sdd-acceptance-review to verify requirements.
+  code-review.md under .spec/. Use the verify skill to check requirements.
 ---
 
-# sdd-code-review
+# code-review
 
 Review technical quality in context; no ticket or plan is required, and this
 review does not certify requirements compliance. When invoked directly, follow

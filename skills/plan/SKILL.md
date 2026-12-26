@@ -1,14 +1,14 @@
 ---
-name: sdd-plan
+name: plan
 description: >
   Create a proportional implementation plan without writing code. Use when
   the user asks to plan a change, design an approach before coding, or break
-  an epic into reviewable tasks. Reads a sharp-me brief or an sdd-debug
-  diagnosis as input when one applies. Stop after the plan. Also loaded by
+  an epic into reviewable tasks. Uses a brief from sharp-me or a diagnosis
+  from diagnose when available. Stop after the plan. Also loaded by
   other skills as their planner.
 ---
 
-# sdd-plan
+# plan
 
 Define the intended outcome, constraints and evidence of success. You may
 delegate independent read-only research. Write only the plan. Do not implement
@@ -23,7 +23,7 @@ Both modes write the same plan format.
 
 ## Inputs
 
-A `brief.md` from `sharp-me` or a `diagnosis.md` from `sdd-debug` is input, not a plan. When the user names one, or one was produced earlier in this conversation, read it, reuse its settled decisions, and write `plan.md` in the same `.spec/<name>/` folder. If more than one could apply, ask which.
+A `brief.md` from `sharp-me` or a `diagnosis.md` from `diagnose` is input, not a plan. When the user names one, or one was produced earlier in this conversation, read it, reuse its settled decisions, and write `plan.md` in the same `.spec/<name>/` folder. If more than one could apply, ask which.
 
 From a diagnosis, preserve the distinction between demonstrated causes, pending hypotheses, and missing evidence. Do not treat hypotheses as facts or approved decisions. Resolve missing evidence that blocks the plan with the user under section 2; do not reopen settled decisions. The plan fixes the demonstrated root cause at every affected point it lists. If an existing contract forces a symptom patch instead, raise it with the user before writing.
 

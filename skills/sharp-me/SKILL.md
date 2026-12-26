@@ -7,8 +7,8 @@ description: >
   sharpen an idea through questions and recommendations, or asks to be
   grilled on an idea before planning it. Preserve the
   intended outcome while improving how to achieve it. Refinement only; use
-  sdd-plan to turn a brief into an implementation plan, sdd-debug to diagnose
-  a failure, sdd-code-review for technical quality, and sdd-acceptance-review
+  plan to turn a brief into an implementation plan, diagnose to investigate
+  a failure, code-review for technical quality, and verify
   for requirements compliance.
 ---
 
@@ -108,7 +108,7 @@ where relevant, without empty sections or a transcript of the conversation:
   they must resolve.
 
 The brief states what to achieve and why; ordered steps and acceptance criteria
-belong to `sdd-plan`, which reads the brief as input. Write in the user's
+belong to `plan`, which reads the brief as input. Write in the user's
 language. Save it to `.spec/<name>/brief.md` in the workspace, using a name that
 identifies the idea and creating the folder when needed. Return its path. Stop
 after the brief. Do not implement changes, execute proposed experiments, create

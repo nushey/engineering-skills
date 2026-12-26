@@ -2,11 +2,11 @@
 
 set -euo pipefail
 
-REPO_URL="https://github.com/nushey/sdd-flow.git"
-CACHE="${SDD_FLOW_CACHE:-$HOME/.cache/sdd-flow}"
+REPO_URL="https://github.com/nushey/engineering-skills.git"
+CACHE="${ENGINEERING_SKILLS_CACHE:-$HOME/.cache/engineering-skills}"
 CLIENTS_FULL=(claude gemini codex opencode kilo cursor windsurf antigravity copilot)
 CLIENTS_ALL=(claude gemini codex opencode kilo cursor windsurf antigravity copilot universal)
-MANIFEST=".sdd-flow-manifest"
+MANIFEST=".engineering-skills-manifest"
 RETIRED_AGENTS=(sdd-init sdd-tech-lead sdd-developer sdd-verifier mini-sdd-developer)
 
 RAW_CLIENTS=()
@@ -19,10 +19,10 @@ TARGET_SET=0
 
 usage() {
   cat <<'EOF'
-install.sh — install sdd-flow into any supported agentic client.
+install.sh — install engineering-skills into any supported agentic client.
 
-sdd-flow is an Agent Skills pack (agentskills.io), NOT an MCP server. This
-script copies the 10 skills into the client's skill directory. It also removes
+engineering-skills is an Agent Skills pack (agentskills.io), NOT an MCP server. This
+script copies the 9 skills into the client's skill directory. It also removes
 the role subagents that earlier versions installed, but only those listed in
 the .sdd-flow-manifest of the client's agent directory.
 
@@ -32,10 +32,10 @@ Usage:
                      [--source <path|url>]
 
   # Interactive wizard (select client and global/local scope):
-  curl -fsSL https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.sh | bash
 
   # Direct non-interactive install:
-  curl -fsSL https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.sh \
+  curl -fsSL https://raw.githubusercontent.com/nushey/engineering-skills/main/scripts/install.sh \
     | bash -s -- --client claude --global
 
 Supported clients:
@@ -57,7 +57,7 @@ Flags:
   --global, -g  Install to the client's user-level directory (~/) for all projects.
   --local,  -l  Install to the project root (default: current directory).
   --target, -t  Project root to install into (ignored with --global).
-  --source      Local sdd-flow checkout or git URL.
+  --source      Local engineering-skills checkout or git URL.
   --help,   -h  Show this help.
 EOF
   exit "${1:-0}"
@@ -166,8 +166,8 @@ add_selected_client() {
 
 has_plugin_install() {
   case "$1" in
-    claude) grep -Fqs '"sdd-flow@sdd-flow"' "$(claude_home)/plugins/installed_plugins.json";;
-    codex)  grep -Fqs '[plugins."sdd-flow@sdd-flow"]' "$(codex_home)/config.toml";;
+    claude) grep -Fqs '"engineering-skills@engineering-skills"' "$(claude_home)/plugins/installed_plugins.json";;
+    codex)  grep -Fqs '[plugins."engineering-skills@engineering-skills"]' "$(codex_home)/config.toml";;
     *)      return 1;;
   esac
 }
@@ -358,7 +358,7 @@ wizard_select_clients() {
 
     frame=()
     for ((r = 0; r < height; r++)); do frame+=(""); done
-    frame[0]="${bold}sdd-flow · Installation${reset}"
+    frame[0]="${bold}engineering-skills · Installation${reset}"
     frame[1]="${bold}Select clients${reset}"
     pos=3
     for ((r = group; r < group + sticky; r++)); do
@@ -436,7 +436,7 @@ wizard_select_scope() {
   local choice abs_target height width line
   abs_target="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
   read -r height width < <(stty size < /dev/tty)
-  printf '\n\033[1msdd-flow · Installation\033[0m\n\033[1mSelect installation scope:\033[0m\n' > /dev/tty
+  printf '\n\033[1mengineering-skills · Installation\033[0m\n\033[1mSelect installation scope:\033[0m\n' > /dev/tty
   for line in '1) Global — user-level, available across all projects' "2) Local — project-level ($abs_target)"; do
     while IFS= read -r line; do
       printf '\033[1;36m%s\033[0m\n' "$line" > /dev/tty
@@ -508,16 +508,16 @@ clone_or_update() {
       || { echo "error: cannot read the origin of the cache at $dest" >&2; exit 1; }
     if [[ "$(normalize_url "$cached")" != "$(normalize_url "$url")" ]]; then
       echo "error: the cache at $dest was cloned from $cached, not $url." >&2
-      echo "       Remove that cache or set SDD_FLOW_CACHE to another directory." >&2
+      echo "       Remove that cache or set ENGINEERING_SKILLS_CACHE to another directory." >&2
       exit 1
     fi
-    echo "Updating cached sdd-flow at $dest"
+    echo "Updating cached engineering-skills at $dest"
     git -C "$dest" fetch --depth 1 origin HEAD \
       || { echo "error: git fetch failed; nothing was installed" >&2; exit 1; }
     git -C "$dest" checkout -q FETCH_HEAD \
       || { echo "error: git checkout failed in $dest (local changes kept); nothing was installed" >&2; exit 1; }
   else
-    echo "Cloning sdd-flow from $url"
+    echo "Cloning engineering-skills from $url"
     git clone --depth 1 "$url" "$dest" \
       || { echo "error: git clone failed; nothing was installed" >&2; exit 1; }
   fi
@@ -541,8 +541,7 @@ queue_skills() {
 }
 
 owned() {
-  local manifest
-  manifest="$(dirname "$1")/$MANIFEST"
+  local manifest="$2"
   [[ -f "$manifest" ]] && grep -Fxq "$(basename "$1")" "$manifest"
 }
 
@@ -556,10 +555,10 @@ same_content() {
 
 prune_agents() {
   local dir="$1" ext="$2" name path manifest
-  manifest="$dir/$MANIFEST"
+  manifest="$dir/.sdd-flow-manifest"
   for name in "${RETIRED_AGENTS[@]}"; do
     path="$dir/$name.$ext"
-    owned "$path" || continue
+    owned "$path" "$manifest" || continue
     if [[ -e "$path" ]]; then
       rm -f "$path"
       echo "  removed: $path"
@@ -575,7 +574,7 @@ prune_agents() {
 record() {
   local manifest
   manifest="$(dirname "$1")/$MANIFEST"
-  owned "$1" || echo "$(basename "$1")" >> "$manifest"
+  owned "$1" "$manifest" || echo "$(basename "$1")" >> "$manifest"
 }
 
 report_collisions() {
@@ -583,10 +582,10 @@ report_collisions() {
   for i in "${!PLAN_DEST[@]}"; do
     dest="${PLAN_DEST[$i]}"
     [[ -e "$dest" ]] || continue
-    if owned "$dest" || same_content "${PLAN_SRC[$i]}" "$dest"; then
+    if owned "$dest" "$(dirname "$dest")/$MANIFEST" || same_content "${PLAN_SRC[$i]}" "$dest"; then
       continue
     fi
-    [[ "$conflicts" -eq 0 ]] && echo "warning: replacing these paths, which differ from sdd-flow and were not installed by it:" >&2
+    [[ "$conflicts" -eq 0 ]] && echo "warning: replacing these paths, which differ from engineering-skills and were not installed by it:" >&2
     echo "  $dest" >&2
     conflicts=$((conflicts + 1))
   done
@@ -627,7 +626,7 @@ plan_project_client() {
       prune_agents "$t/.cursor/agents" md;;
     windsurf)
       prune_agents "$t/.devin/agents" md
-      queue "$src/integrations/windsurf/windsurfrules" "$t/.devin/rules/sdd.md"
+      queue "$src/integrations/windsurf/windsurfrules" "$t/.devin/rules/engineering-skills.md"
       queue "$src/integrations/windsurf/windsurfrules" "$t/.windsurfrules";;
     antigravity)
       prune_agents "$t/.agents/agents" md;;
@@ -666,17 +665,17 @@ plan_global_client() {
 
 invoke_hint() {
   case "$1" in
-    claude)      echo "  - [claude]      Run /sdd <feature> or /mini-sdd <change> in Claude Code.";;
-    gemini)      echo "  - [gemini]      Run /sdd <feature> or ask Gemini CLI to load the 'sdd' skill.";;
-    codex)       echo "  - [codex]       Type /skills or \$sdd to load the 'sdd' skill; run /sdd <feature>.";;
-    opencode)    echo "  - [opencode]    Say '/sdd <feature>' or '/mini-sdd <change>'.";;
-    kilo)        echo "  - [kilo]        Use the 'sdd' skill; say '/sdd <feature>'.";;
-    cursor)      echo "  - [cursor]      Type /sdd or ask the agent to 'spec this'.";;
-    windsurf)    echo "  - [windsurf]    Say '/sdd <feature>' or '/mini-sdd <change>' in Devin Desktop / Windsurf.";;
-    antigravity) echo "  - [antigravity] Type /sdd <feature> or ask the agent to use the 'sdd' skill.";;
-    copilot)     echo "  - [copilot]     Ask Copilot to run /sdd <feature> (ensure runSubagent is enabled).";;
-    universal)   echo "  - [universal]   Ask the agent to run /sdd <feature> or /mini-sdd <change>, or to use"
-                 echo "                  any other sdd-flow skill by name.";;
+    claude)      echo "  - [claude]      Run /deliver <feature> in Claude Code.";;
+    gemini)      echo "  - [gemini]      Run /deliver <feature> or ask Gemini CLI to load the 'deliver' skill.";;
+    codex)       echo "  - [codex]       Type /skills or \$deliver to load the 'deliver' skill; run /deliver <feature>.";;
+    opencode)    echo "  - [opencode]    Say '/deliver <feature>'.";;
+    kilo)        echo "  - [kilo]        Use the 'deliver' skill; say '/deliver <feature>'.";;
+    cursor)      echo "  - [cursor]      Type /deliver or ask the agent to 'use deliver'.";;
+    windsurf)    echo "  - [windsurf]    Say '/deliver <feature>' in Devin Desktop / Windsurf.";;
+    antigravity) echo "  - [antigravity] Type /deliver <feature> or ask the agent to use the 'deliver' skill.";;
+    copilot)     echo "  - [copilot]     Ask Copilot to run /deliver <feature> (ensure runSubagent is enabled).";;
+    universal)   echo "  - [universal]   Ask the agent to run /deliver <feature>, or to use"
+                 echo "                  any other skill in the pack by name.";;
   esac
 }
 
@@ -688,7 +687,7 @@ SRC="$(cd "$SRC" && pwd)"
 CLIENT_LIST="${SELECTED_CLIENTS[*]}"
 
 if [[ "$GLOBAL" -eq 1 ]]; then
-  echo "Installing sdd-flow for: $CLIENT_LIST (global, user-level)"
+  echo "Installing engineering-skills for: $CLIENT_LIST (global, user-level)"
   echo "  source: $SRC"
   for c in "${SELECTED_CLIENTS[@]}"; do
     plan_global_client "$SRC" "$c"
@@ -697,11 +696,11 @@ if [[ "$GLOBAL" -eq 1 ]]; then
   apply_plan
   cat <<EOF
 
-Done. sdd-flow is installed for: $CLIENT_LIST (global — applies to every project on this machine).
+Done. engineering-skills is installed for: $CLIENT_LIST (global — applies to every project on this machine).
 
 Before you start:
-  - AGENTS.md is optional. The kits follow existing project instructions.
-  - Every project must be a git repository with at least one commit. No remote
+  - AGENTS.md is optional. The skills follow existing project instructions.
+  - /deliver requires a Git repository with at least one commit. No remote
     or GitHub CLI is required.
 
 Invoke:
@@ -714,7 +713,7 @@ EOF
 else
   mkdir -p "$TARGET"
   TARGET="$(cd "$TARGET" && pwd)"
-  echo "Installing sdd-flow for: $CLIENT_LIST (local project)"
+  echo "Installing engineering-skills for: $CLIENT_LIST (local project)"
   echo "  source: $SRC"
   echo "  target: $TARGET"
   for c in "${SELECTED_CLIENTS[@]}"; do
@@ -724,11 +723,11 @@ else
   apply_plan
   cat <<EOF
 
-Done. sdd-flow is installed for: $CLIENT_LIST.
+Done. engineering-skills is installed for: $CLIENT_LIST.
 
 Before you start:
-  - AGENTS.md is optional. The kits follow existing project instructions.
-  - The project must be a git repository with at least one commit. No remote
+  - AGENTS.md is optional. The skills follow existing project instructions.
+  - /deliver requires a Git repository with at least one commit. No remote
     or GitHub CLI is required.
 
 Invoke:
