@@ -69,17 +69,6 @@ Start this workflow explicitly with `/deliver <feature>` or ask the agent to run
 
 Where supported, `deliver` selects the model and effort for each group and review based on the work and its risks. Your instructions take precedence.
 
-## Upgrading from 0.10.x
-
-Version 0.11.0 replaced the old `/sdd` pipeline (`intake.md`, `scope.md`, `design.md`, `tasks/`, `tasks.index.md`) and its role subagents with a single plan and execution history. A spec started in the old format can't be resumed with the new version. Finish it with sdd-flow 0.10.x, for example by installing the last 0.10 release:
-
-```bash
-git clone --branch v0.10.6 https://github.com/nushey/engineering-skills
-bash engineering-skills/scripts/install.sh
-```
-
-The new installer removes the role subagents that earlier versions installed (`sdd-init`, `sdd-tech-lead`, `sdd-developer`, `sdd-verifier`, and `mini-sdd-developer`), but only from folders whose `.sdd-flow-manifest` lists them.
-
 ## License
 
 MIT
