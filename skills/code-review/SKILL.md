@@ -31,10 +31,12 @@ delegated reviewer, follow **Reviewer workflow**.
    implementer's conclusions, delegate to one fresh-context subagent using the
    harness's delegation mechanism (no registered reviewer role needed). Instruct
    it to read this skill and execute **Reviewer workflow** without re-delegating.
-   Pass the original user query, exact review target, relevant constraints, and
-   report path — never the implementer's conclusions as evidence. Otherwise run
-   **Reviewer workflow** here. If delegation is needed but unavailable, run
-   **Reviewer workflow** here and note the lack of isolation in limitations.
+   Pass the original user query, exact review target, relevant constraints,
+   report path, and—when a prior `code-review.md` exists—that report path and
+   any fix range or settled decisions. Never pass the implementer's conclusions
+   as evidence. Otherwise run **Reviewer workflow** here. If delegation is
+   needed but unavailable, run **Reviewer workflow** here and note the lack of
+   isolation in limitations.
 4. **Deliver results.** Relay any question from a delegated reviewer to the user
    and return the answer. Deliver findings, limitations, and the saved report
    path without dropping findings or turning unverified behavior into a pass.
@@ -44,6 +46,14 @@ delegated reviewer, follow **Reviewer workflow**.
 Perform the review yourself; do not delegate again. If scope or required
 information is unclear, return the specific question to the invoking agent (or
 ask the user) and wait.
+
+When a prior `code-review.md` already exists at the report path (unless the user
+asks for a fresh full review), run a **scoped re-review** so follow-up rounds
+converge: independently verify every prior finding against the current code
+(never trust claims that it was fixed), and inspect only the fix changes and
+directly affected callers for regressions. Do not reopen settled tradeoffs or
+hunt untouched code for new `Medium` issues; flag untouched code only for a
+previously missed `Critical` or `High` defect.
 
 ### 1. Inspect in context
 
@@ -59,7 +69,10 @@ ask the user) and wait.
 ### 2. Evaluate code quality, standards, and principles
 
 Report confirmed problems that matter for this change, grounded in concrete
-evidence and cost rather than generic advice:
+evidence and cost rather than generic advice. Do not flag an alternative design,
+abstraction, or style when the current implementation is clean, fits codebase
+conventions, and carries no demonstrated defect or material maintenance cost;
+omit minor polish and subjective nits.
 
 - **Simplicity and surgical changes:** check that the change uses the minimum
   complexity needed to solve the problem cleanly and stays strictly within scope.
@@ -94,26 +107,28 @@ Write `code-review.md` to the resolved path (creating parent folders as needed)
 in the user's language, keeping the section headings, severity labels, and
 contract markers below in English:
 
-- `Scope`: exact files, uncommitted changes, or diff/commit range reviewed.
-- `Findings`: ordered `Critical`, `High`, `Medium`, `Low`, numbered `F-001`,
-  `F-002`, … (or `No confirmed findings` when none). Each finding must include:
-  severity, `file:line`, quality area, expected (project rule, convention, or
-  existing implementation), observed, concrete evidence, impact, and smallest
-  correction.
+- `Scope`: exact files, uncommitted changes, or diff/commit range reviewed (and
+  the fix range on a re-review, when available).
+- `Prior findings` (re-review only): each previous finding ID marked `Resolved`
+  (with evidence) or `Still open` (carried into `Findings`).
+- `Findings`: ordered `Critical`, `High`, `Medium`, numbered `F-001`, `F-002`,
+  … (or `No confirmed findings` when none). Each finding must include: severity,
+  `file:line`, quality area, expected (project rule, convention, or existing
+  implementation), observed, concrete evidence, impact, and smallest correction.
 - `Checks and limitations`: executed commands and results; material coverage
   gaps, missing evidence, and open questions (never put unverified items in
   confirmed findings).
 
 #### Severity
 
-Assign from evidenced technical impact, not hypotheticals:
+Assign from evidenced technical impact, not hypotheticals; if an issue is not
+worth fixing, omit it:
 
 | Severity | Meaning |
 |---|---|
 | Critical | Demonstrated defect causing system-wide failure, catastrophic data loss, or broad security compromise. |
 | High | Demonstrated defect breaking a core flow or materially compromising security or data integrity. |
-| Medium | Confirmed localized defect, significant violation of simplicity/standards/abstractions, or materially impaired maintainability or test reliability. |
-| Low | Confirmed localized readability, convention, surgical-scope, or minor maintainability issue with no functional failure. |
+| Medium | Confirmed localized defect, clear violation of project rules, simplicity, surgical scope, or abstractions, or materially impaired maintainability or test reliability. |
 
 Return findings, limitations, and the saved report path to the invoking agent
 (or user), then stop; fixes require a separate request.

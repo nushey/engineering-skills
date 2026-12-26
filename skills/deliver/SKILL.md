@@ -99,9 +99,12 @@ If `implement` reports a blocker, stop and pass it to the user verbatim.
    original request and applicable constraints. Give `verify` the approved `.spec/<slug>/plan.md`,
    `history.md` for agreed decisions, and all available original sources,
    including the ticket and supplied acceptance criteria. Ask it to check
-   for requirements the plan omitted. Keep the implementer's conclusions
-   out of the review evidence. Both reports go to `.spec/<slug>/`.
-   Relay reviewer questions to the user and return the answers to the reviewer.
+   for requirements the plan omitted. When a prior `## Review` entry exists in
+   `history.md`, pass each reviewer its prior report path and the fix range
+   `<prev-end>..<end>` (taking `<prev-end>` from that entry) so it runs a scoped
+   re-review. Keep the implementer's conclusions out of the review evidence.
+   Both reports go to `.spec/<slug>/`. Relay reviewer questions to the user and
+   return the answers to the reviewer.
 3. Append this entry to `history.md`, numbering reviews from 1. Add the
    `Fix round` line only when Fix loop starts a round:
 
