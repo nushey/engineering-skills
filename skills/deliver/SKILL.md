@@ -1,19 +1,17 @@
 ---
 name: deliver
 description: >
-  Take a feature from idea to reviewed implementation. Use when the user
-  requests "/deliver", asks to take a feature end to end, or requests
-  spec-driven implementation ("let's spec this" or "use SDD"). Refine unclear
-  ideas with sharp-me, get approval for the plan, run implement with one
-  commit per task, run verify and code-review, and fix findings in up to
-  three rounds. No registered subagent roles are required.
+  Use only when the user invokes "/deliver" or explicitly asks to run the
+  deliver skill by name. Take a feature from idea to reviewed implementation.
+  Refine unclear ideas with sharp-me, get approval for the plan, run implement
+  with one commit per task, run verify and code-review, and fix findings in
+  up to three rounds. No registered subagent roles are required.
 ---
 
 # Deliver
 
-Run these steps in order: Setup, Refine, Plan, Group the tasks, Execute,
-Review, Fix loop, and Close. This workflow orders calls to the core skills and
-supplies their inputs; each core skill keeps its own contract.
+Run Setup, Refine, Plan, Execute, Review, Fix loop, and Close in order.
+Supply each skill with its inputs and follow its contract.
 
 ## Requirements
 
@@ -44,7 +42,7 @@ silent. Never create or modify `AGENTS.md` as part of this flow.
    (Plan, step 2). Otherwise request approval as in that step. Resume from
    the recorded state:
    - A task with an `SDD-Task: <slug>/task-<n>` commit is done. While any task
-     is pending, group and execute only the pending tasks.
+     is pending, pass only the pending tasks to Execute.
    - With no pending task, if the latest `## Review` entry records a fix round,
      that round has not been reviewed yet: resume it at Fix loop, step 4.
    - With no pending task and no open round, continue with Fix loop on the
@@ -62,9 +60,9 @@ stops after the brief; that ends the skill, not this workflow: continue with Pla
 
 ## Plan
 
-1. Load `plan` with `.spec/<slug>/plan.md` as the plan path. It reads any
-   brief or diagnosis in that folder, resolves blocking decisions with the
-   user, writes the plan, and returns its summary.
+1. Load `plan` and request a structured plan at `.spec/<slug>/plan.md`. It reads
+   any brief or diagnosis in that folder, resolves blocking decisions with
+   the user, writes the plan, and returns its summary.
 2. Present the summary and ask the user to approve the plan. Apply the changes
    the user requests to `plan.md` and ask again. Do not execute until the user
    approves. Record `Approved plan: <hash>` in `history.md` using
@@ -72,21 +70,17 @@ stops after the brief; that ends the skill, not this workflow: continue with Pla
    user approved. Save the agreed clarifications alongside it and pass them
    to each `implement` call, including on resume.
 
-## Group the tasks
-
-Load `implement` and apply **Group independent work** to pending tasks.
-Choose how to execute each group based on complexity, available context and
-the client's capabilities. Run independent groups in parallel when practical.
-Where configurable, choose model and effort to suit the work and its risks,
-including reviews. Honor the user's choices.
-
 ## Execute
+
+Let `implement` group the work and choose how to execute it. Honor the user's
+explicit choices. Where configurable, select model and effort for each group
+and review based on the work and its risks.
 
 Run `implement` with these inputs:
 
 - Plan path `.spec/<slug>/plan.md` and history path `.spec/<slug>/history.md`.
-- Points: the pending tasks by plan number, grouped as above.
-- Execution mode and any model or effort choices for each group.
+- Points: the pending tasks by plan number.
+- Any user-specified execution mode and applicable model or effort choices.
 - Commit policy: one commit per point, with point key `task-<n>`.
 - Branch: `feature/<slug>`.
 - The clarifications agreed when the user approved the plan.
@@ -98,9 +92,11 @@ If `implement` reports a blocker, stop and pass it to the user verbatim.
 ## Review
 
 1. Take `<end>` as the full hash of `HEAD` after execution.
-2. Load `verify` with `.spec/<slug>/plan.md` as the acceptance
-   source and `<base>..<end>` as the target, and `code-review` on the same
-   range. Both reports go to `.spec/<slug>/`.
+2. Run `verify` and `code-review` on the same `<base>..<end>` range. Give
+   `verify` the approved `.spec/<slug>/plan.md` and all available original
+   sources, including the user's request, ticket and supplied acceptance
+   criteria. Ask it to check for requirements the plan omitted. Both reports
+   go to `.spec/<slug>/`.
 3. Append this entry to `history.md`, numbering reviews from 1. Add the
    `Fix round` line only when Fix loop starts a round:
 
@@ -129,10 +125,8 @@ triggers no round, go to Close. Otherwise:
    a one-line summary: both reports number findings from `F-001`, and the next
    review overwrites them.
 4. Load `implement` with one point: the findings that triggered round `<r>`,
-   by ID and report path. Supply point key `fix-<r>`, choose the execution
-   mode, model, and effort as for a group, and supply the other inputs listed
-   in Execute, including the full test suite clarification. A blocker stops the
-   workflow as in Execute.
+   by ID and report path. Supply point key `fix-<r>`. Follow Execute for
+   execution choices, remaining inputs, full-suite validation and blockers.
 5. Repeat Review, then this step.
 
 ## Close

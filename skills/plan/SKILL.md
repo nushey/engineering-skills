@@ -16,10 +16,8 @@ code, create branches, commit or push.
 
 ## Modes
 
-- **Standalone** (the user asks for a plan): save the plan to `.spec/<plan-name>/plan.md`, using a name that identifies the plan, then return its path and stop. Create the folder when needed.
-- **Loaded by another skill** (the calling skill provides a plan path): write the plan to that path and return control to the calling skill. Approval and execution belong to that skill.
-
-Both modes write the same plan format.
+- **Standalone** (the user asks for a plan): adapt the format to the change. Save the plan to `.spec/<plan-name>/plan.md`, using a name that identifies the plan, then return its path and stop. Create the folder when needed.
+- **Loaded by another skill** (the calling skill provides a plan path): write the structured plan from section 4 to that path and return control to the calling skill. Approval and execution belong to that skill.
 
 ## Inputs
 
@@ -58,7 +56,25 @@ Resolve gaps through research or the questions in section 2.
 
 ## 4. Write the plan
 
-Make the plan usable without the original conversation. Scale the detail to the change. Omit empty `Bootstrap` and `Decisions and Risks` sections.
+Make the plan usable without the original conversation. Scale the detail to the change.
+
+- State the goal and any non-obvious scope boundaries. Explain the approach, architectural constraints, behavior to preserve and existing implementations to reuse. Leave room for any solution that meets the constraints and criteria.
+- Describe each acceptance criterion as observable behavior and give a check and the expected result. Prefer executable checks. When automation is impractical, describe the evidence a reviewer can inspect.
+- Record decisions, indicating which the user confirmed and which were assumed. Note known non-blocking risks.
+
+Keep the agreed plan in a single `plan.md`. Executors record progress in `history.md` without editing the plan.
+
+### Standalone plan
+
+Choose the simplest format that explains the work. A small change can fit in a
+short paragraph with its verification. Break down complex work where it helps
+explain dependencies or sequencing. Identify relevant files without predicting
+every edit. Use criterion IDs when they help trace requirements to checks.
+No fixed headings or commit boundaries are required.
+
+### Structured plan for a calling skill
+
+Use this format for `deliver` and other calling skills. Omit empty `Bootstrap` and `Decisions and Risks` sections.
 
 ```markdown
 # Plan: <Feature Name>
@@ -78,15 +94,12 @@ Make the plan usable without the original conversation. Scale the detail to the 
 ## Decisions and Risks
 ```
 
-- **Objective** — the goal, and what is explicitly out of scope when that is not obvious.
-- **Acceptance Criteria** — keep stable three-digit IDs, never renumbered or reused. For each criterion, identify a check and the expected result. Prefer an executable check of observable behavior. When automation is impractical, describe the evidence a reviewer can inspect.
-- **Approach** — identify architectural constraints, existing behavior to preserve and relevant implementations to reuse. Leave room for any solution that satisfies those constraints and the criteria.
+- **Acceptance Criteria** — keep stable three-digit IDs, never renumbered or reused.
 - **Tasks** — order committable units with prerequisites first. List every path each task changes under `Files:` and name a `Reference:` when one exists. Use `Depends on:` only for tasks whose output this task needs, even across different files. Numbering alone implies no dependency. Keep independent work separate so it can run in parallel. Cover every AC and use only known IDs.
-- **Decisions and Risks** — decisions taken (and whether the user confirmed them or they were assumed), plus known non-blocking risks.
 
-The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md`.
+### Execution context for both formats
 
-Under `## Bootstrap`, include only applicable entries:
+Include the following when applicable. In a structured plan, put these entries under `## Bootstrap`.
 
 - **Skills to load** — required skills and the paths or decisions they govern.
 - **Context to refresh before coding** — what may have changed, where to check it and why it matters to the task.

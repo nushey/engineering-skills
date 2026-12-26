@@ -77,15 +77,15 @@ Never edit the plan.
 
 ## Choose the execution mode
 
-Honor the user's or caller's choice. Otherwise decide whether to work
-directly or delegate based on complexity, independent work, available
-context and the capabilities of the environment. For direct execution,
-follow **Implement, verify, and record** yourself.
+Honor the user's or caller's choice. Otherwise choose direct execution,
+sequential delegation or parallel delegation based on complexity, task
+independence, context needs, coordination cost and available capabilities.
+For direct execution, follow **Implement, verify, and record** yourself.
 
 ### Group independent work
 
-Use the plan's `Depends on` and `Files` together with the dependencies and
-changed paths identified during preparation. Keep tasks that change the same
+Identify dependencies and affected files from the plan and repository.
+Use `Depends on` and `Files` when present. Keep tasks that change the same
 path in plan order. Start a task only when its prerequisites are complete and
 their changes are available to it. Tasks that share a completed prerequisite
 can run together if they are otherwise independent.
@@ -96,10 +96,10 @@ or a group exceeds one context. Keep independent groups separate.
 
 ### Isolated subagents
 
-Use the available delegation mechanism. Run ready, independent groups with
-disjoint changes in parallel when supported. Otherwise take ready groups in
-plan order. Honor the agreed execution mode and commit policy. On a blocker,
-start no further groups and report it to the caller.
+Use the available delegation mechanism. Honor the agreed execution mode and
+commit policy. For parallel execution, run only ready, independent groups
+with disjoint changes. For sequential execution, take ready groups in plan
+order. On a blocker, start no further groups and report it to the caller.
 
 The invoking agent coordinates the run. For parallel work:
 
@@ -199,8 +199,9 @@ Verify each selected outcome against its expected behavior. Use the plan's
 when none is supplied. Run applicable `Post-implementation validations`.
 Respect project restrictions, including build prohibitions.
 Record checks and results on `Checks` and link evidence to each criterion on
-`ACs`. Distinguish failures from missing evidence. Leave unverified behavior
-explicit even when implementation is complete.
+`ACs`. Use each criterion's ID when present or quote its original wording
+when it has no ID. Distinguish failures from missing evidence. Leave
+unverified behavior explicit even when implementation is complete.
 
 ### Record
 
@@ -211,8 +212,8 @@ omitting empty lines:
 
 ```markdown
 ## Run <n> — <YYYY-MM-DD> — implement
-- Tasks: <plan label> done, <plan label> pending
-- ACs: AC-001 met — <evidence>; AC-002 unverified — <why>
+- Tasks: <plan label or wording> done, <plan label or wording> pending
+- ACs: <ID or wording> met — <evidence>; <ID or wording> unverified — <why>
 - Decisions: <agreed with the user during the run>
 - Checks: <command or validation> → <result>
 ```

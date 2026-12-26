@@ -17,7 +17,7 @@ Use any of the eight standalone skills on its own, or run `/deliver` to coordina
 | Command | What it does |
 |---------|--------------|
 | `/sharp-me <idea>` | Questions and refines an idea until it is well defined. Saves `brief.md`. |
-| `/plan <request>` | Writes an implementation plan without touching code. Saves `plan.md`. |
+| `/plan <request>` | Adapts the plan to the change and explains how to verify each outcome. Saves `plan.md` without touching code. |
 | `/diagnose <issue>` | Finds and proves the root cause of a failure. Saves `diagnosis.md`. |
 | `/implement <plan>` | Implements a plan, in full or in part, and logs progress in `history.md`. Commits only when a calling skill asks it to. |
 | `/code-review <request>` | Reviews code quality, tests, conventions, bugs, and security in a separate subagent. Saves `code-review.md`. |
@@ -56,17 +56,17 @@ You can also use the native plugins for these clients:
 
 ## How `/deliver` works
 
-Run `/deliver <feature>` in a Git repository with at least one commit. Both reviews need a client that supports isolated subagents. No registered subagent roles are required, so a `universal` install also works.
+Start this workflow explicitly with `/deliver <feature>` or ask the agent to run the `deliver` skill by name. It requires a Git repository with at least one commit. Both reviews need a client that supports isolated subagents. No registered subagent roles are required, so a `universal` install also works.
 
 1. **Setup**: creates the `feature/<slug>` branch and saves the base commit in `.spec/<slug>/history.md`.
 2. **Refine**: if the idea has no clear outcome or scope, and there is no `brief.md` or `diagnosis.md` yet, `sharp-me` refines it into `brief.md`.
-3. **Plan**: `plan` describes each acceptance criterion and how to verify it. You approve the plan before implementation. On resume, `deliver` reuses the recorded approval if the plan is unchanged.
-4. **Implement**: the agent chooses how to implement the approved behavior. Independent groups can run in parallel. Tasks that change the same files or depend on each other run in order. Each task gets a commit with an `SDD-Task:` trailer so an interrupted run can resume.
-5. **Review**: `verify` checks the commits made since the base commit against the plan's criteria, and `code-review` reviews the same range.
+3. **Plan**: `deliver` requests a structured plan with numbered tasks, affected files, dependencies, and a verification check for each acceptance criterion. You approve the plan before implementation. On resume, `deliver` reuses the recorded approval if the plan is unchanged.
+4. **Implement**: `implement` groups tasks and chooses whether to work directly or delegate. Independent groups can run in parallel. Tasks that change the same files or depend on each other run in order. Each task gets a commit with an `SDD-Task:` trailer so an interrupted run can resume.
+5. **Review**: `verify` checks the commits since the base commit against the approved plan and any available original request, ticket and acceptance criteria. This lets it catch requirements the plan missed. `code-review` reviews the same range.
 6. **Fix**: an unmet criterion, or a Critical or High finding, starts a fix round with `implement`, and both reviews run again. There are at most three rounds. A criterion that couldn't be verified doesn't start a round; it goes in the final report.
 7. **Close**: commits `.spec/<slug>/` unless git ignores it, and reports the results.
 
-`deliver` chooses when to delegate implementation and, where supported, which model and effort to use based on the work and its risks. Your instructions take precedence.
+Where supported, `deliver` selects the model and effort for each group and review based on the work and its risks. Your instructions take precedence.
 
 ## Upgrading from 0.10.x
 

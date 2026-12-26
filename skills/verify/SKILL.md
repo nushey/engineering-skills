@@ -26,7 +26,8 @@ changes. Writing the report is part of the review.
    ask for them and wait before proceeding. Never invent criteria or infer them
    from code. Resolve ambiguous scope or missing requirements before delegation.
 2. For a plan with `AC-NNN` IDs whose `history.md` records a `## Base commit`,
-   use `plan.md` and its `AC-NNN` IDs as the acceptance source and an explicit
+   use `plan.md` and its `AC-NNN` IDs alongside any original request, ticket
+   and acceptance criteria supplied by the workflow. Use an explicit
    `<base>..<end>` commit range as the implementation target. Read the persisted
    base from `history.md`. Take the end commit from the invoking workflow when it
    supplies one; otherwise establish it explicitly with the user. The base alone
@@ -58,7 +59,7 @@ Skill path: <absolute path to this SKILL.md>
 Original user query: <verbatim query>
 Refined review request: <clear request preserving intent>
 Review target: <absolute file paths, uncommitted changes, or exact diff/commit range>
-Acceptance sources: <ticket, plan paths, and/or user-supplied criteria>
+Acceptance sources: <all supplied sources, including original change request, ticket, plan paths and user criteria>
 Relevant context: <applicable constraints and reference paths, when supplied>
 Report destination: <absolute path to acceptance-review.md in the resolved folder>
 ```
@@ -76,9 +77,10 @@ directly.
 
 ### Establish requirements and inspect behavior
 
-Read the supplied ticket, plan, or user criteria. Review ticket and plan when both
-exist. Preserve their IDs; for prose requirements, cite the relevant passage
-without inventing additional criteria. Document conflicting plan points and
+Read all supplied acceptance sources. When a plan is supplied, check it for
+omissions against the original requirements. Preserve requirement IDs or
+cite the relevant passage for prose requirements. Never invent additional
+criteria. Document conflicting plan points and
 evaluate compliance against the ticket for those conflicts. Do not treat a
 conflicting plan point as an additional binding requirement. Never infer
 requirements from the implementation.

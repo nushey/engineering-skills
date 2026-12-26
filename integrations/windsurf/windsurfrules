@@ -6,8 +6,8 @@
 
 ## When to activate
 
-Load `deliver` when the user says `/deliver <feature>`, "let's spec this",
-or "use SDD", or asks to take a feature end to end.
+Load `deliver` only when the user invokes `/deliver` or explicitly asks to run
+the `deliver` skill by name.
 
 Follow the workflow in `deliver/SKILL.md`. Each skill keeps its own contract.
 
@@ -15,12 +15,13 @@ Follow the workflow in `deliver/SKILL.md`. Each skill keeps its own contract.
 
 Refine the idea with `sharp-me` after setup only when the outcome or scope is
 unclear and there is no brief or diagnosis. Run `plan`, obtain user approval,
-and run `implement` with one commit per task. Run `verify` and `code-review`,
-follow the fix loop for up to three rounds, and close.
+and run `implement` with one commit per task. Give `verify` the approved plan
+and any available original request, ticket and acceptance criteria. Run
+`verify` and `code-review`, follow the fix loop for up to three rounds, and close.
 
-The workflow chooses when to delegate implementation. Independent groups can
-run in parallel. Both reviews run in isolated subagents. No registered
-subagent roles are required.
+`implement` groups the work and chooses how to execute it, honoring the user's
+choices. Independent groups can run in parallel. Both reviews run in isolated
+subagents. No registered subagent roles are required.
 
 ## Hard rules
 
@@ -29,7 +30,7 @@ subagent roles are required.
   modify `AGENTS.md` as part of the flow.
 - The project must be a git repository with at least one commit; stop at the
   start otherwise.
-- Follow the workflow's grouping and dependency rules. Commit each task separately.
+- Follow the grouping and dependency rules in `implement`. Commit each task separately.
 - After the user approves the plan, never edit it. If the plan itself proves
   wrong, stop and ask the user.
 - Local closure only: no step pushes, opens pull requests, merges, or modifies
