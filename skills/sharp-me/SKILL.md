@@ -6,10 +6,10 @@ description: >
   better approaches, find blind spots, correct weaknesses, simplify scope, or
   sharpen an idea through questions and recommendations, or asks to be grilled
   on an idea before designing or planning it. Preserve the intended outcome
-  while improving how to achieve it. Refinement only; use sdd-design for
-  architecture and standards, sdd-plan for implementation plans, sdd-debug for
-  root-cause diagnosis, sdd-code-review for code quality, and
-  sdd-acceptance-review for requirements compliance.
+  while improving how to achieve it. Refinement only; use design for
+  architecture and standards, plan for implementation plans, diagnose for
+  root-cause diagnosis, code-review for code quality, and
+  verify for requirements compliance.
 ---
 
 # sharp-me
@@ -76,7 +76,7 @@ applies:
   they must resolve.
 
 The brief defines **what** to achieve and **why**; architecture and standards
-belong to `sdd-design`, and acceptance criteria and tasks belong to `sdd-plan`.
+belong to `design`, and acceptance criteria and tasks belong to `plan`.
 Save to `.spec/<name>/brief.md` (creating the folder when needed), return its
 path, and stop. Do not implement changes, run proposed experiments, create
 branches, commit, or start another flow.

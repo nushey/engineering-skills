@@ -1,6 +1,6 @@
 # AGENTS.md
 
-sdd-flow is a distributed Agent Skills pack. The files under `skills/` are the
+Engineering Skills is a distributed Agent Skills pack. The files under `skills/` are the
 product: they run in other people's projects and in many agent harnesses.
 
 ## Writing skills
@@ -16,9 +16,7 @@ product: they run in other people's projects and in many agent harnesses.
 
 ## Keeping copies in step
 
-- `skills/sdd` and `skills/mini-sdd` repeat shared steps. Apply a change to a
-  shared step in both.
-- `integrations/windsurf/windsurfrules` and `README.md` summarize the kits.
+- `integrations/windsurf/windsurfrules` and `README.md` summarize `skills/deliver`.
   Update them when the behavior they describe changes.
 
 ## Commits and releases

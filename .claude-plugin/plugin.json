@@ -1,17 +1,17 @@
 {
-  "name": "sdd-flow",
+  "name": "engineering-skills",
   "version": "0.12.3",
-  "description": "Spec-Driven Development skills — core skills to refine, plan, implement, and review changes, plus the SDD and Mini-SDD kits that chain them. No registered subagent roles; harness-neutral so it works with Claude Code, Gemini CLI, Codex, and any agent that reads AGENTS.md.",
+  "description": "Practical software engineering skills for coding agents. Use individual skills to refine ideas, diagnose bugs, design architecture, plan, implement, review, verify, and write. Use deliver for end-to-end changes.",
   "author": {
     "name": "Nahuel Zeballos",
     "email": "zeballosnahuelfd@gmail.com"
   },
-  "homepage": "https://github.com/nushey/sdd-flow",
-  "repository": "https://github.com/nushey/sdd-flow",
+  "homepage": "https://github.com/nushey/engineering-skills",
+  "repository": "https://github.com/nushey/engineering-skills",
   "license": "MIT",
   "keywords": [
-    "sdd",
-    "spec-driven-development",
+    "software-engineering",
+    "debugging",
     "agent-skills",
     "workflow",
     "plan",

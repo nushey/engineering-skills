@@ -18,11 +18,11 @@ if ($Global -and $Local) {
     throw '-Global and -Local cannot be used together.'
 }
 
-$RepoUrl = 'https://github.com/nushey/sdd-flow.git'
-$Cache = if ($env:SDD_FLOW_CACHE) { $env:SDD_FLOW_CACHE } else { [System.IO.Path]::Combine($HOME, '.cache', 'sdd-flow') }
+$RepoUrl = 'https://github.com/nushey/engineering-skills.git'
+$Cache = if ($env:ENGINEERING_SKILLS_CACHE) { $env:ENGINEERING_SKILLS_CACHE } else { [System.IO.Path]::Combine($HOME, '.cache', 'engineering-skills') }
 $ScriptPath = $MyInvocation.MyCommand.Path
 $ScriptDir = if ($ScriptPath) { Split-Path -Parent $ScriptPath } else { $null }
-$Manifest = '.sdd-flow-manifest'
+$Manifest = '.engineering-skills-manifest'
 $RetiredAgents = @('sdd-init','sdd-tech-lead','sdd-developer','sdd-verifier','mini-sdd-developer')
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
@@ -159,11 +159,11 @@ function Test-PluginInstalled($c) {
     switch ($c) {
         'claude' {
             $file = [System.IO.Path]::Combine((Get-ClaudeHome), 'plugins', 'installed_plugins.json')
-            $marker = '"sdd-flow@sdd-flow"'
+            $marker = '"engineering-skills@engineering-skills"'
         }
         'codex' {
             $file = Join-Path (Get-CodexHome) 'config.toml'
-            $marker = '[plugins."sdd-flow@sdd-flow"]'
+            $marker = '[plugins."engineering-skills@engineering-skills"]'
         }
         default { return $false }
     }
@@ -309,7 +309,7 @@ function Select-ClientsWizard {
     $previous = @()
     $foreground = [Console]::ForegroundColor
     $arrows = [string][char]0x2191 + [char]0x2193
-    $title = 'sdd-flow ' + [char]0x00b7 + ' Installation'
+    $title = 'engineering-skills ' + [char]0x00b7 + ' Installation'
 
     try {
         [Console]::Write(("`n" * ([Console]::WindowHeight - 1)))
@@ -440,7 +440,7 @@ function Select-ScopeWizard {
     $width = [Console]::WindowWidth - 1
     $foreground = [Console]::ForegroundColor
     Write-Host ''
-    foreach ($text in @(('sdd-flow ' + [char]0x00b7 + ' Installation'), 'Select installation scope:')) {
+    foreach ($text in @(('engineering-skills ' + [char]0x00b7 + ' Installation'), 'Select installation scope:')) {
         Write-WizardLine @{ Text = $text; Kind = 'heading' } $width $foreground
         [Console]::WriteLine()
     }
@@ -514,15 +514,15 @@ function Clone-OrUpdate($url, $dest) {
         $cached = git -C $dest config --get remote.origin.url
         if ($LASTEXITCODE -ne 0) { throw "cannot read the origin of the cache at $dest" }
         if ((Normalize-Url $cached) -ne (Normalize-Url $url)) {
-            throw "the cache at $dest was cloned from $cached, not $url. Remove that cache or set SDD_FLOW_CACHE to another directory."
+            throw "the cache at $dest was cloned from $cached, not $url. Remove that cache or set ENGINEERING_SKILLS_CACHE to another directory."
         }
-        Write-Host "Updating cached sdd-flow at $dest"
+        Write-Host "Updating cached engineering-skills at $dest"
         git -C $dest fetch --depth 1 origin HEAD | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'git fetch failed; nothing was installed.' }
         git -C $dest checkout -q FETCH_HEAD | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "git checkout failed in $dest (local changes kept); nothing was installed." }
     } else {
-        Write-Host "Cloning sdd-flow from $url"
+        Write-Host "Cloning engineering-skills from $url"
         git clone --depth 1 $url $dest | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'git clone failed; nothing was installed.' }
     }
@@ -543,17 +543,18 @@ function Add-Skills($src, $destSkills) {
     }
 }
 
-function Test-Owned($dest) {
-    $m = Join-Path (Split-Path -Parent $dest) $Manifest
+function Test-Owned($dest, $manifestName = $Manifest) {
+    $m = Join-Path (Split-Path -Parent $dest) $manifestName
     return (Test-Path -LiteralPath $m) -and (@(Get-Content -LiteralPath $m) -contains (Split-Path -Leaf $dest))
 }
 
 function Remove-RetiredAgents($dir, $ext) {
-    $m = Join-Path $dir $Manifest
+    $legacyManifest = '.sdd-flow-manifest'
+    $m = Join-Path $dir $legacyManifest
     foreach ($name in $RetiredAgents) {
         $leaf = "$name.$ext"
         $path = Join-Path $dir $leaf
-        if (-not (Test-Owned $path)) { continue }
+        if (-not (Test-Owned $path $legacyManifest)) { continue }
         if (Test-Path -LiteralPath $path) {
             Remove-Item -LiteralPath $path -Force
             Write-Host "  removed: $path"
@@ -587,7 +588,7 @@ function Write-Collisions {
         (Test-Path -LiteralPath $_.Dest) -and -not (Test-Owned $_.Dest) -and -not (Test-SameContent $_.Src $_.Dest)
     })
     if ($conflicts.Count -eq 0) { return }
-    Write-Warning 'replacing these paths, which differ from sdd-flow and were not installed by it:'
+    Write-Warning 'replacing these paths, which differ from engineering-skills and were not installed by it:'
     foreach ($c in $conflicts) { Write-Warning "  $($c.Dest)" }
 }
 
@@ -631,7 +632,7 @@ function Add-ClientPlan($src, $target, $c) {
         'windsurf' {
             Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.devin', 'agents')) 'md'
             $rulesSrc = [System.IO.Path]::Combine($src, 'integrations', 'windsurf', 'windsurfrules')
-            Add-PlanItem $rulesSrc ([System.IO.Path]::Combine($target, '.devin', 'rules', 'sdd.md'))
+            Add-PlanItem $rulesSrc ([System.IO.Path]::Combine($target, '.devin', 'rules', 'engineering-skills.md'))
             Add-PlanItem $rulesSrc (Join-Path $target '.windsurfrules')
         }
         'antigravity' {
@@ -679,18 +680,18 @@ function Add-ClientGlobalPlan($src, $c) {
 
 function Invoke-Hint($c) {
     switch ($c) {
-        'claude'      { '  - [claude]      Run /sdd <feature> or /mini-sdd <change> in Claude Code.' }
-        'gemini'      { '  - [gemini]      Run /sdd <feature> or ask Gemini CLI to load the ''sdd'' skill.' }
-        'codex'       { '  - [codex]       Type /skills or $sdd to load the ''sdd'' skill; run /sdd <feature>.' }
-        'opencode'    { '  - [opencode]    Say ''/sdd <feature>'' or ''/mini-sdd <change>''.' }
-        'kilo'        { '  - [kilo]        Use the ''sdd'' skill; say ''/sdd <feature>''.' }
-        'cursor'      { '  - [cursor]      Type /sdd or ask the agent to ''spec this''.' }
-        'windsurf'    { '  - [windsurf]    Say ''/sdd <feature>'' or ''/mini-sdd <change>'' in Devin Desktop / Windsurf.' }
-        'antigravity' { '  - [antigravity] Type /sdd <feature> or ask the agent to use the ''sdd'' skill.' }
-        'copilot'     { '  - [copilot]     Ask Copilot to run /sdd <feature> (ensure runSubagent is enabled).' }
+        'claude'      { '  - [claude]      Run /deliver <feature> in Claude Code.' }
+        'gemini'      { '  - [gemini]      Run /deliver <feature> or ask Gemini CLI to load the ''deliver'' skill.' }
+        'codex'       { '  - [codex]       Type /skills or $deliver to load the ''deliver'' skill; run /deliver <feature>.' }
+        'opencode'    { '  - [opencode]    Say ''/deliver <feature>''.' }
+        'kilo'        { '  - [kilo]        Use the ''deliver'' skill; say ''/deliver <feature>''.' }
+        'cursor'      { '  - [cursor]      Type /deliver or ask the agent to ''use deliver''.' }
+        'windsurf'    { '  - [windsurf]    Say ''/deliver <feature>'' in Devin Desktop / Windsurf.' }
+        'antigravity' { '  - [antigravity] Type /deliver <feature> or ask the agent to use the ''deliver'' skill.' }
+        'copilot'     { '  - [copilot]     Ask Copilot to run /deliver <feature> (ensure runSubagent is enabled).' }
         'universal'   {
-            '  - [universal]   Ask the agent to run /sdd <feature> or /mini-sdd <change>, or to use'
-            '                  any other sdd-flow skill by name.'
+            '  - [universal]   Ask the agent to run /deliver <feature>, or to use'
+            '                  any other skill in the pack by name.'
         }
     }
 }
@@ -704,7 +705,7 @@ if (-not (Test-Path (Join-Path $src 'skills'))) {
 $clientList = $SelectedClients -join ', '
 
 if ($Global) {
-    Write-Host "Installing sdd-flow for: $clientList (global, user-level)"
+    Write-Host "Installing engineering-skills for: $clientList (global, user-level)"
     Write-Host "  source: $src"
 
     foreach ($c in $SelectedClients) {
@@ -714,19 +715,17 @@ if ($Global) {
     Invoke-Plan
 
     Write-Host ''
-    Write-Host "Done. sdd-flow is installed for: $clientList (global -- applies to every project on this machine)."
+    Write-Host "Done. engineering-skills is installed for: $clientList (global -- applies to every project on this machine)."
     Write-Host ''
     Write-Host 'Before you start:'
-    Write-Host '  - Every project you use sdd-flow in still needs its own AGENTS.md at the root'
-    Write-Host '    (user-provided; SDD never creates it). Global install only skips re-copying'
-    Write-Host '    skills per project -- it does not skip that precondition.'
-    Write-Host '  - Every project must be a git repository with at least one commit. No remote'
+    Write-Host '  - AGENTS.md is optional. The skills follow existing project instructions.'
+    Write-Host '  - /deliver requires a Git repository with at least one commit. No remote'
     Write-Host '    or GitHub CLI is required.'
 } else {
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
     $target = (Resolve-Path $Target).Path
 
-    Write-Host "Installing sdd-flow for: $clientList (local project)"
+    Write-Host "Installing engineering-skills for: $clientList (local project)"
     Write-Host "  source: $src"
     Write-Host "  target: $target"
 
@@ -737,11 +736,11 @@ if ($Global) {
     Invoke-Plan
 
     Write-Host ''
-    Write-Host "Done. sdd-flow is installed for: $clientList."
+    Write-Host "Done. engineering-skills is installed for: $clientList."
     Write-Host ''
     Write-Host 'Before you start:'
-    Write-Host '  - Make sure your project has an AGENTS.md at the root (user-provided; SDD never creates it).'
-    Write-Host '  - The project must be a git repository with at least one commit. No remote'
+    Write-Host '  - AGENTS.md is optional. The skills follow existing project instructions.'
+    Write-Host '  - /deliver requires a Git repository with at least one commit. No remote'
     Write-Host '    or GitHub CLI is required.'
 }
 Write-Host ''
