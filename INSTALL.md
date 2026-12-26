@@ -121,7 +121,7 @@ Run the same install command again. It replaces what it installed before and kee
 |---------|-----|
 | `--client is required in non-interactive mode` | Pass `--client <name>`, or run in a terminal for the wizard. |
 | Skills don't show up | Restart the client so it rescans skill folders. |
-| `/deliver` can't resume a spec that has `scope.md` and `tasks/` | Specs in that format aren't migrated. Finish them with 0.10.x, as described in [Upgrading from 0.10.x](./README.md#upgrading-from-010x). |
+| `/deliver` can't resume a spec that has `scope.md` and `tasks/` | Specs in that legacy 0.10.x format aren't migrated. Finish them with sdd-flow `v0.10.6`. |
 | `replacing these paths, which differ from engineering-skills and were not installed by it` | A same-named file already existed; back it up if needed. |
 | `the cache at ... was cloned from ..., not ...` | Cache points to another `--source`; delete it or set `ENGINEERING_SKILLS_CACHE`. |
 | `git fetch/checkout/clone failed; nothing was installed` | Fix network or local cache changes and retry. |
