@@ -1,6 +1,6 @@
 {
   "name": "engineering-skills",
-  "version": "0.12.3",
+  "version": "0.13.0",
   "description": "Practical software engineering skills for coding agents. Use individual skills to refine ideas, diagnose bugs, design architecture, plan, implement, review, verify, and write. Use deliver for end-to-end changes.",
   "author": {
     "name": "Nahuel Zeballos",
