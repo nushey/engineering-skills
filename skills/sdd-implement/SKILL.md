@@ -4,7 +4,7 @@ description: >
   Implement an existing plan, in full or by selected points, after resolving
   ambiguities and technical decisions with the user. Use when the user asks
   to execute a plan from a file or the conversation. Supports the current
-  session or an isolated subagent, keeps cumulative execution history, and
+  session or isolated subagents, keeps cumulative execution history, and
   commits only under a commit policy supplied by its invoker. Planning,
   debugging, and refinement belong to sdd-plan, sdd-debug, and sharp-me.
 ---
@@ -65,9 +65,9 @@ Establish the following from the user's request, asking for what is missing:
   implement. If points are clear but the user did not select any, ask whether
   to implement all or a selection. Preserve their labels or wording when
   identifying the selection; do not turn clarification into a replacement plan.
-- **Execution mode:** ask whether to implement in the current session or in an
-  isolated subagent. Respect an already stated choice. A fresh chat can execute
-  in that same session; a subagent is optional.
+- **Execution mode:** ask whether to implement in the current session or use
+  isolated subagents, which can run independent work in parallel. Respect an
+  already stated choice, including a request for a single subagent.
 
 Read the applicable project instructions, selected implementation area, and
 referenced files. Load the skills and invoke the context tools required by the
@@ -96,36 +96,71 @@ plan.
 
 Implement directly using the workflow below. No subagent is required.
 
-### Isolated subagent
+### Group independent work
 
-Use the harness's native delegation mechanism. No registered developer role is
-required; the subagent loads this skill. Pass concrete values for:
+Use the plan's `Depends on` and `Files` together with the dependencies and
+changed paths identified during preparation. Keep tasks that change the same
+path in plan order. Start a task only when its prerequisites are complete and
+their changes are available to it. Tasks that share a completed prerequisite
+can run together if they are otherwise independent.
+
+Group related steps that must run in sequence, keeping plan order within a
+group. Split at dependency boundaries where work can proceed independently
+or a group exceeds one context. Keep independent groups separate.
+
+### Isolated subagents
+
+Use the available delegation mechanism. Run ready, independent groups with
+disjoint changes in parallel when supported. Otherwise take ready groups in
+plan order. Honor the agreed execution mode and commit policy. On a blocker,
+start no further groups and report it to the caller.
+
+The invoking agent coordinates the run. For parallel work:
+
+- Only the invoking agent updates `history.md`. Give each developer its own
+  assignment and access to the plan and history, including uncommitted content.
+  Direct it to work in its assigned workspace and return the **Record** fields
+  instead of writing history.
+- Under **Per point**, check for existing task commits before dispatch.
+  Delegate commits only with isolated Git indexes and a harness that preserves
+  task commits on the supplied branch. Otherwise delegate edits without
+  commits, one ready point per group at a time. Apply **Commit each point**
+  yourself on the supplied branch using each point's reported files.
+- Account for every result, including partial progress, before starting the
+  next batch. Confirm the changes are present in the target workspace. Under
+  **Per point**, verify exactly one commit per completed point by its trailer
+  on the supplied branch and record that hash. Report missing changes or
+  commits as blockers and keep the affected points pending.
+- Each developer follows **Honor the Bootstrap gate** and verifies its own
+  work. Run cross-group checks and any requested full suite yourself once
+  all required changes are present.
+
+No registered developer role is required. Pass each developer concrete values:
 
 ```text
 Role: Developer executing this delegated request. Read the skill below and
 implement the agreed points yourself; do not delegate again or ask the user
 to choose the execution mode, points, or commit policy again.
-Project root: <absolute path>
+Project root: <absolute path to the assigned workspace>
 Skill path: <absolute path to this SKILL.md>
 Plan path: <absolute path to the original or imported plan>
-History path: <absolute path to history.md>
-Selected points: <the agreed selection, using the plan's labels or wording>
+History: <absolute path and whether to update it or return the entry to the invoker>
+Selected points: <this group's points, using the plan's labels or wording>
 Agreed clarifications: <the decisions resolved with the user>
 Relevant context: <reference paths and project constraints needed for execution>
 Commits: <do not create commits | one commit per point, with each point's key>
-Branch: <the branch for per-point commits; omit when no commits are created>
-Report destination: return the outcome to the invoking agent.
+Commit target: <supplied branch or assigned isolated checkout; omit for no commits>
+Report destination: return the outcome and files changed per point to the invoking agent.
 ```
 
 The delegated developer reads the plan and history and follows the implementation
 workflow below. It does not repeat preparation choices or delegate recursively.
 Questions discovered during implementation go to the invoking agent, which asks
-the user, waits, and relays the answer. The developer records the resulting
-decisions in the same history.
+the user, waits, and relays the answer. Include the decisions in the run entry.
 
 If delegation is unavailable, inform the user and ask how to proceed; do not
 silently change their chosen execution mode. The invoking agent delivers the
-developer's result after it finishes.
+combined results.
 
 ## Implement, verify, and record
 
@@ -159,10 +194,11 @@ Under a per-point policy, before implementing each point, run
 exactly one commit, record its hash and skip the point; if it finds more than
 one, stop and report a blocker.
 
-After implementing each point:
+After implementing each point under this policy:
 
-1. Confirm that the current branch is the supplied branch. If it is not, stop
-   and report a blocker; never switch branches, stash, or reset.
+1. Confirm the current branch matches the supplied branch. For a delegated
+   commit in an isolated checkout, verify the assigned checkout instead.
+   On mismatch, stop and report a blocker. Never switch branches, stash, or reset.
 2. Stage only the files this point touched.
 3. Commit with a conventional message scoped to `<plan-name>`, for example
    `feat(<plan-name>): <subject>`, ending with the trailer line
@@ -185,8 +221,10 @@ distinguish completed work from failed or unverified behavior.
 
 ### Record
 
-`history.md` is the only record of progress. Each run appends one entry in this
-shape, preserving earlier entries and omitting empty lines:
+`history.md` is the only progress log. When assigned to return an entry, send
+the fields below to the invoking agent and leave the file untouched. The
+history writer appends one entry per run, preserving earlier entries and
+omitting empty lines:
 
 ```markdown
 ## Run <n> — <YYYY-MM-DD> — sdd-implement

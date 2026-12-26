@@ -63,7 +63,7 @@ The standalone skills chain together if you want: `sharp-me` or `sdd-debug` → 
 1. **Setup**: creates the `feature/<slug>` branch and saves the base commit in `.spec/<slug>/history.md`.
 2. **Refine**: if the idea has no clear outcome or scope, and there is no `brief.md` or `diagnosis.md` yet, `sharp-me` refines it into `brief.md`.
 3. **Plan**: `sdd-plan` writes `plan.md`. Nothing runs until you approve it.
-4. **Implement**: tasks that share files or depend on each other are grouped. A small plan runs in the current session; otherwise each group goes to its own subagent, one after another. `sdd-implement` commits each task with an `SDD-Task:` trailer, so an interrupted run picks up where it stopped.
+4. **Implement**: a single small group runs in the current session. Otherwise, each group gets its own subagent. Independent groups can run in parallel when the client supports it. Tasks that change the same files or depend on each other run in order. `sdd-implement` commits each task with an `SDD-Task:` trailer, so an interrupted run picks up where it stopped.
 5. **Review**: `sdd-acceptance-review` checks the commits made since the base commit against the plan's criteria, and `sdd-code-review` reviews the same range.
 6. **Fix**: an unmet criterion, or a Critical or High finding, starts a fix round with `sdd-implement`, and both reviews run again. There are at most three rounds. A criterion that couldn't be verified doesn't start a round; it goes in the final report.
 7. **Close**: commits `.spec/<slug>/` unless git ignores it, and reports the results.

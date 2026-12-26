@@ -78,13 +78,10 @@ stops after the brief; that ends the skill, not this kit: continue with Plan.
 
 ## Group the tasks
 
-Group the pending tasks before executing them:
-
-1. Put tasks that share a path in their `Files` lines, or that are linked by `Depends on`, in the same group.
-2. Merge contiguous small groups. A small group touches few files and makes a contained change; there is no numeric threshold.
-3. If a group is too large for a single context, split it at the points where the dependency chain can be cut. Each part starts with the earlier parts already committed.
-4. If all pending tasks form a single small group, execute it in the current session.
-5. Otherwise, run one isolated subagent per group, one after another, ordered by each group's first task in the plan. Within a group, tasks keep plan order.
+Load `sdd-implement` and apply **Group independent work** to pending tasks.
+Run a single small group (a contained change touching few files) in the
+current session. Otherwise use one isolated subagent per group, running
+independent groups in parallel when supported.
 
 ## Choose model and effort
 
@@ -99,21 +96,18 @@ Choose each subagent's model and effort by level, never by model name:
 
 ## Execute
 
-For each group, in order, load `sdd-implement` and supply:
+Run `sdd-implement` with these inputs:
 
 - Plan path `.spec/<slug>/plan.md` and history path `.spec/<slug>/history.md`.
-- Points: the group's tasks, by plan number.
-- Execution mode: the current session or an isolated subagent, as grouping
-  decided, with the chosen model and effort.
+- Points: the pending tasks by plan number, grouped as above.
+- Execution mode: as decided above, with the chosen model and effort per group.
 - Commit policy: one commit per point, with point key `task-<n>`.
 - Branch: `feature/<slug>`.
 - The clarifications agreed when the user approved the plan.
-- For the last group only, one more clarification: after its last point, run
-  the project's full test suite when it has one and the project rules allow
-  running it.
+- Run the project's full test suite on `feature/<slug>` after all groups'
+  commits are present, when the suite exists and project rules allow it.
 
-If `sdd-implement` reports a blocker, stop and relay it to the user verbatim;
-do not run later groups.
+If `sdd-implement` reports a blocker, stop and pass it to the user verbatim.
 
 ## Review
 

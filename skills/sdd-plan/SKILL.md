@@ -84,7 +84,7 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 - **Objective** — the goal, and what is explicitly out of scope when that is not obvious.
 - **Acceptance Criteria** — observable, testable, each with a stable ID: three digits, never renumbered or reused.
 - **Approach** — how it fits the existing architecture, what it reuses, and the reference files to imitate.
-- **Tasks** — ordered; each one is a committable unit with the files it touches. Name a `Reference:` when one exists. `Depends on:` is optional: list it when the task needs another task's output. Every AC is covered by at least one task, and no task covers an unknown ID.
+- **Tasks** — order committable units with prerequisites first. List every path each task changes under `Files:` and name a `Reference:` when one exists. Use `Depends on:` only for tasks whose output this task needs, even across different files. Numbering alone implies no dependency. Keep independent work separate so it can run in parallel. Cover every AC and use only known IDs.
 - **Decisions and Risks** — decisions taken (and whether the user confirmed them or they were assumed), plus known non-blocking risks.
 
 The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md`.
