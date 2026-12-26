@@ -1,10 +1,9 @@
 ---
 name: sdd-debug
 description: >
-  Investigate a bug or failure in the current session, prove its root cause
-  with concrete evidence, find every affected point across callers and
-  interacting modules, and explain what broke and why in a short diagnosis
-  saved to .spec/<bug-slug>/diagnosis.md, without modifying code. Use when the
+  Investigate a bug or failure, prove its root cause with concrete evidence
+  and trace affected callers and interacting modules. Explain what broke and
+  why in a short diagnosis.md under .spec/ without modifying code. Use when the
   user asks to debug an issue, find why something fails, or trace a regression
   or broken behavior. Do not plan or implement the fix; sdd-plan turns the
   diagnosis into a fix plan.
@@ -12,17 +11,20 @@ description: >
 
 # sdd-debug
 
-Diagnose a failure to its root cause, map every point where the defect surfaces across callers and interacting modules, and explain what broke and why. Run directly in the current session. Diagnose only: do not plan the fix, modify project files, create branches, commit, push, or delegate to subagents.
+Trace the failure to its root cause and map where it surfaces across callers
+and interacting modules. You may delegate independent read-only investigation.
+Write only the diagnosis. Do not plan the fix, change code, create branches,
+commit or push.
 
 ## 1. Investigate and prove the root cause
 
 Read what establishes the facts before asking the user:
 
-1. `AGENTS.md` and any other agent instruction file at the project root. Load the skills and invoke the context or graph tools those rules require for the affected paths.
+1. Applicable project instructions, including `AGENTS.md` when present. Load the skills and invoke the context or graph tools those rules require for the affected paths.
 2. The execution path where the symptom appears, tracing backward from the point of failure to where the invalid state, unhandled condition, or broken invariant originates.
 3. Relevant tests, logs, or reproduction commands allowed by the project rules. Prioritize reproducing the failure when a viable procedure is available and permitted. If you do not reproduce it, record why and distinguish the inspected path from observed behavior. Never build when project rules forbid it.
 
-Ground every claim in inspected code or execution output. Separate demonstrated facts from hypotheses. If missing runtime inputs, reproduction context, or business intent prevent full confirmation, state what is proven and ask only for the missing evidence, one question at a time.
+Ground every claim in inspected code or execution output. Separate demonstrated facts from hypotheses. If missing runtime inputs, reproduction context, or business intent prevent full confirmation, state what is proven and ask only for the missing evidence.
 
 Describe the root cause supported by the evidence, whether it concerns code, data, configuration, environment, concurrency, or dependencies. These code examples are not exhaustive categories:
 
@@ -41,9 +43,6 @@ A symptom rarely marks the only affected line. Once you identify the root cause,
 List every concrete location (`path:line`) where the defect originates, propagates, or requires coordinated updates, so the later fix covers the full problem at once.
 
 ## 3. Explain and save the diagnosis
-
-Load and apply `writing-agents` in this context before drafting `diagnosis.md`.
-Preserve the evidence distinctions, sections, and delivery contract below.
 
 Answer in chat with a short explanation anyone on the team can follow: what broke and why. Then save `.spec/<bug-slug>/diagnosis.md` in the workspace, creating the folder when needed. Write in the user's language, short and plain, with only these sections:
 

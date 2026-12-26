@@ -17,23 +17,18 @@ the Reviewer workflow instead.
 Neither role fixes the implementation, creates branches, commits, or publishes
 changes. Writing the report is part of the review.
 
-In each role's own context, load and apply `writing-agents` before drafting
-delegation prompts or the review report. The delegated reviewer must load it
-itself. Preserve this skill's report template, evidence rules, and delivery contract.
-
 ## Invoking agent: prepare and delegate
 
 1. Establish the exact review target: files, uncommitted changes, or the requested
-   diff/commit range. Resolve ambiguous scope with the user before delegation;
-   ask one question at a time and wait for the answer.
+   diff/commit range. Resolve ambiguous scope with the user before delegation.
 2. Resolve the report destination. When a plan exists for this work, use its
    folder under `.spec/`; otherwise create `.spec/<topic>/` for the review,
    including `.spec/` when absent. The report is always `code-review.md`.
 3. Prepare a self-contained review prompt without changing intent, adding
    requirements, or prescribing findings. Preserve the original query alongside
    the refined request. Do not pass the implementer's conclusions as evidence.
-4. Delegate to one reviewer using the harness's native mechanism, with a fresh
-   context containing only this prompt. Require it to read this skill. No
+4. Delegate through an available mechanism that gives the reviewer a fresh
+   context with only this prompt. Require it to read this skill. No
    registered reviewer role is required. If isolated delegation is unavailable,
    report the limitation and stop; do not review in the invoking agent's context.
 5. Wait for the reviewer, then deliver its findings, coverage limitations, and

@@ -17,21 +17,15 @@ Run these steps in order: Setup, Refine, Plan, Group the tasks, Execute,
 Review, Fix loop, and Close. This kit orders calls to the core skills and
 supplies their inputs; each core skill keeps its own contract.
 
-Load and apply `writing-agents` in this context before writing history entries
-or delegation prompts.
-
 ## Requirements
 
-Check before writing anything. If one is missing, stop and tell the user which:
+Before writing, confirm the project has a Git commit (`git rev-parse --verify HEAD`)
+and can run both reviews in fresh, isolated contexts. Report any missing
+requirement and stop. No registered subagent roles are required.
 
-- The project is a git repository with at least one commit
-  (`git rev-parse --verify HEAD` succeeds).
-- `AGENTS.md` exists at the project root. The user provides it; never create or
-  modify it.
-- The harness can delegate to an isolated subagent. `sdd-acceptance-review` and
-  `sdd-code-review` run only in one.
-
-No registered subagent roles are required.
+Follow applicable project instructions, including `AGENTS.md` when present.
+Use existing code and tests to establish conventions where instructions are
+silent. Never create or modify `AGENTS.md` as part of this flow.
 
 ## Setup
 
@@ -44,11 +38,13 @@ No registered subagent roles are required.
    - If the feature branch exists without a recorded base, ask the user for an explicit local commit or ref. Resolve it with `git rev-parse --verify <ref>^{commit}` and require `git merge-base --is-ancestor <hash> feature/<slug>` before recording it. Never infer the base from a remote, upstream, or first task commit.
 3. **Branch check (before the resume check):** the feature branch is `feature/<slug>`. Uncommitted changes under `.spec/<slug>/` are this flow's own progress; any other uncommitted change is foreign. Never stash, reset, or discard anything yourself.
    - Already on `feature/<slug>` → continue.
-   - On another branch with foreign changes → STOP and ask the user to commit or stash them; switching would carry them onto the feature branch.
-   - On another branch otherwise → check out `feature/<slug>`, creating it if missing. If git refuses, STOP and report its error.
-4. **Resume check:** if `.spec/<slug>/plan.md` exists, do not rewrite it: skip
-   Refine and planning, and ask the user to approve the existing plan (Plan,
-   step 2). Then continue from the recorded state:
+   - On another branch with foreign changes → stop and ask the user to commit or stash them. Switching would carry them onto the feature branch.
+   - On another branch otherwise → check out `feature/<slug>`, creating it if missing. If Git refuses, stop and report its error.
+4. **Resume check:** if `.spec/<slug>/plan.md` exists, read it without
+   rewriting it. Skip Refine and plan creation. Reuse approval only when the latest
+   `Approved plan` entry in `history.md` matches the current plan hash
+   (Plan, step 2). Otherwise request approval as in that step. Resume from
+   the recorded state:
    - A task with an `SDD-Task: <slug>/task-<n>` commit is done. While any task
      is pending, group and execute only the pending tasks.
    - With no pending task, if the latest `## Review` entry records a fix round,
@@ -73,26 +69,18 @@ stops after the brief; that ends the skill, not this kit: continue with Plan.
    user, writes the plan, and returns its summary.
 2. Present the summary and ask the user to approve the plan. Apply the changes
    the user requests to `plan.md` and ask again. Do not execute until the user
-   approves. The clarifications agreed here go to every `sdd-implement` call;
-   on resume, take them from `history.md`.
+   approves. Record `Approved plan: <hash>` in `history.md` using
+   `git hash-object --no-filters .spec/<slug>/plan.md` for the version the
+   user approved. Save the agreed clarifications alongside it and pass them
+   to each `sdd-implement` call, including on resume.
 
 ## Group the tasks
 
 Load `sdd-implement` and apply **Group independent work** to pending tasks.
-Run a single small group (a contained change touching few files) in the
-current session. Otherwise use one isolated subagent per group, running
-independent groups in parallel when supported.
-
-## Choose model and effort
-
-Choose each subagent's model and effort by level, never by model name:
-
-- By default, the subagent inherits the session's model and effort.
-- Use a lighter level only for mechanical groups: renames, configuration, documentation, or boilerplate that follows a reference.
-- Raise the effort for groups with complex logic, concurrency, or data migrations.
-- Reviews never run below the session's level.
-- The user's instructions take precedence.
-- If the harness does not let you set the subagent's model or effort, the subagent inherits the session's.
+Choose how to execute each group based on complexity, available context and
+the client's capabilities. Run independent groups in parallel when practical.
+Where configurable, choose model and effort to suit the work and its risks,
+including reviews. Honor the user's choices.
 
 ## Execute
 
@@ -100,7 +88,7 @@ Run `sdd-implement` with these inputs:
 
 - Plan path `.spec/<slug>/plan.md` and history path `.spec/<slug>/history.md`.
 - Points: the pending tasks by plan number, grouped as above.
-- Execution mode: as decided above, with the chosen model and effort per group.
+- Execution mode and any model or effort choices for each group.
 - Commit policy: one commit per point, with point key `task-<n>`.
 - Branch: `feature/<slug>`.
 - The clarifications agreed when the user approved the plan.

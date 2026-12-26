@@ -10,7 +10,7 @@
 
 ---
 
-sdd-flow gives your coding agent a structured way to work. Before writing code, it saves a plan under `.spec/`. Larger pieces of work and the reviews go to subagents that start with a clean context. Every agent follows your project's `AGENTS.md` and any other agent instruction file at the root, such as `CLAUDE.md`. Nothing is pushed: every flow ends with local commits or local changes.
+sdd-flow gives your coding agent a structured way to work. The kits save a plan under `.spec/` before implementation and use independent reviewers to check the result. Agents follow project instructions such as `AGENTS.md` or `CLAUDE.md` when present and learn conventions from existing code and tests. Every flow ends with local commits or local changes.
 
 ## Install
 
@@ -62,19 +62,18 @@ The standalone skills chain together if you want: `sharp-me` or `sdd-debug` → 
 
 1. **Setup**: creates the `feature/<slug>` branch and saves the base commit in `.spec/<slug>/history.md`.
 2. **Refine**: if the idea has no clear outcome or scope, and there is no `brief.md` or `diagnosis.md` yet, `sharp-me` refines it into `brief.md`.
-3. **Plan**: `sdd-plan` writes `plan.md`. Nothing runs until you approve it.
-4. **Implement**: a single small group runs in the current session. Otherwise, each group gets its own subagent. Independent groups can run in parallel when the client supports it. Tasks that change the same files or depend on each other run in order. `sdd-implement` commits each task with an `SDD-Task:` trailer, so an interrupted run picks up where it stopped.
+3. **Plan**: `sdd-plan` describes each acceptance criterion and how to verify it. You approve the plan before implementation. On resume, the kit reuses the recorded approval if the plan is unchanged.
+4. **Implement**: the agent chooses how to implement the approved behavior. Independent groups can run in parallel. Tasks that change the same files or depend on each other run in order. Each task gets a commit with an `SDD-Task:` trailer so an interrupted run can resume.
 5. **Review**: `sdd-acceptance-review` checks the commits made since the base commit against the plan's criteria, and `sdd-code-review` reviews the same range.
 6. **Fix**: an unmet criterion, or a Critical or High finding, starts a fix round with `sdd-implement`, and both reviews run again. There are at most three rounds. A criterion that couldn't be verified doesn't start a round; it goes in the final report.
 7. **Close**: commits `.spec/<slug>/` unless git ignores it, and reports the results.
 
 `/mini-sdd` runs the same steps without Refine and Fix. It reports the review findings, and you decide what to do with them.
 
-By default, subagents inherit the session's model and effort. The kits use a lighter level only for mechanical work, such as renames or documentation, raise the effort for complex logic, concurrency, or data migrations, and never run the reviews below the session's level. Your instructions take precedence.
+The kits choose when to delegate implementation and, where supported, which model and effort to use based on the work and its risks. Your instructions take precedence.
 
 ## Requirements for `/sdd` and `/mini-sdd`
 
-- An `AGENTS.md` at the project root with your rules and conventions. sdd-flow never creates it.
 - A git repository with at least one commit.
 - A client that can start subagents, since both reviews run in a subagent. No registered subagent roles are needed, so the kits also run on a `universal` install.
 

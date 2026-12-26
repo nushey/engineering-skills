@@ -17,10 +17,6 @@ assigned the delegated reviewer role, follow the Reviewer workflow instead.
 Neither role fixes the implementation, creates branches, commits, or publishes
 changes. Writing the report is part of the review.
 
-In each role's own context, load and apply `writing-agents` before drafting
-delegation prompts or the review report. The delegated reviewer must load it
-itself. Preserve this skill's report template, evidence rules, and delivery contract.
-
 ## Invoking agent: prepare and delegate
 
 1. Establish the review target and requirements sources. Read the ticket and its
@@ -28,8 +24,7 @@ itself. Preserve this skill's report template, evidence rules, and delivery cont
    if supplied; the ticket takes precedence where they conflict. If neither
    exists, use criteria already supplied by the user; if none were supplied,
    ask for them and wait before proceeding. Never invent criteria or infer them
-   from code. Resolve ambiguous scope or missing requirements one question at a
-   time, waiting for each answer.
+   from code. Resolve ambiguous scope or missing requirements before delegation.
 2. For a plan with `AC-NNN` IDs whose `history.md` records a `## Base commit`,
    use `plan.md` and its `AC-NNN` IDs as the acceptance source and an explicit
    `<base>..<end>` commit range as the implementation target. Read the persisted
@@ -43,9 +38,9 @@ itself. Preserve this skill's report template, evidence rules, and delivery cont
 4. Prepare a self-contained prompt preserving the original query alongside the
    refined request. Make the target, sources, and constraints explicit without
    changing intent, adding requirements, or prescribing findings. Do not pass
-   the implementer's conclusions as evidence. Use the harness's native mechanism
-   to start one reviewer with a fresh context containing only this prompt and
-   require it to read this skill. No registered reviewer role is required.
+   the implementer's conclusions as evidence. Delegate through an available
+   mechanism that gives the reviewer a fresh context with only this prompt.
+   Require it to read this skill. No registered reviewer role is required.
    If isolated delegation is unavailable, report that limitation and stop;
    do not review in the invoking agent's context.
 5. Wait for the reviewer, then deliver its findings, compliance results,
@@ -108,9 +103,10 @@ unrelated pre-existing issues.
   fallbacks, and edge-case behavior.
 - Use tests as evidence of required behavior. Do not turn this into an evaluation
   of internal test quality, Clean Code, or SOLID; those belong to code review.
-- Verify functionality with the smallest relevant executable check allowed by
-  project rules. Never build when forbidden. Record commands and results; code
-  inspection alone is not proof of successful execution.
+- Use each criterion's `Verification` guidance when present. Independently
+  check the outcome with the smallest relevant executable check allowed by
+  project rules. Never build when forbidden. Record commands and results.
+  A proposed check or code inspection alone cannot prove runtime behavior.
 
 Mark insufficiently evidenced behavior as not verified, rather than declaring it
 functional or defective. Tests and implementation do not create requirements.

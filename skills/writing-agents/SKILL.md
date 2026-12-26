@@ -1,28 +1,24 @@
 ---
 name: writing-agents
 description: >
-  Create and revise instructions and operational content that agents use to
-  execute or coordinate work: AGENTS.md and other agent instruction files,
-  SKILL.md, prompts, plans, briefs, diagnoses, tasks, histories, and reports.
-  Apply proactively during relevant writing tasks, without requiring an
-  explicit invocation or an existing draft. Preserve requirements, behavior,
-  and evidence. For content intended for people to understand, use
-  writing-humans.
+  Create or revise agent instructions such as AGENTS.md, SKILL.md, system
+  prompts and reusable prompts. Use when these instructions are the requested
+  deliverable. Routine workflow artifacts follow their own templates.
+  For text intended for people, use writing-humans.
 ---
 
 # Writing agents
 
-Make instructions and operational content concise, clear, and usable by agents.
+Make instructions concise, clear, and usable by agents.
 Preserve what the agent must do, when it must do it, and under which constraints,
 along with the context and evidence it needs. Reduce wording only when it
 preserves that precision.
 
 ## Choose by purpose
 
-Use this skill for instructions agents execute and for context, decisions,
-evidence, and state they consume to continue work. This includes this plugin's
-plans, briefs, diagnoses, specifications, tasks, histories, and operational
-reports, even when a person also reviews or approves them.
+Use this skill for instructions agents execute and the context they need to
+apply them. For plans, briefs, diagnoses, histories, delegation messages and
+review reports produced during a workflow, follow that workflow's own contract.
 
 Choose by the content's consumer and purpose, not its author, file extension,
 or technical vocabulary. A README explaining a system to people or an explanation

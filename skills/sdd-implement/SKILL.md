@@ -1,8 +1,8 @@
 ---
 name: sdd-implement
 description: >
-  Implement an existing plan, in full or by selected points, after resolving
-  ambiguities and technical decisions with the user. Use when the user asks
+  Implement an existing plan in full or by selected points and verify the
+  results against its acceptance criteria. Use when the user asks
   to execute a plan from a file or the conversation. Supports the current
   session or isolated subagents, keeps cumulative execution history, and
   commits only under a commit policy supplied by its invoker. Planning,
@@ -17,10 +17,10 @@ plan or use the original as an execution log. Create commits only under a
 commit policy supplied by the invoker (see **Commit policy**). Do not ask
 whether to commit.
 
-In either execution mode, load and apply `writing-agents` in the writer's own
-context before drafting history entries, delegation prompts, or execution
-reports. A delegated developer must load it itself. Preserve the original plan,
-history format, and delivery contract defined here.
+Choose internal implementation details such as naming, helper extraction and
+control flow using project conventions. Ask before making an unresolved
+decision that changes scope, behavior, public contracts, data, dependencies
+or architecture. Explain the tradeoffs and wait for the answer.
 
 ## Invoked by another skill
 
@@ -44,7 +44,7 @@ Only a calling skill supplies a commit policy:
 Commits requested by the source plan are not a commit policy. Never commit
 `history.md`; the invoker commits it when its workflow requires.
 
-## Prepare the execution with the user
+## Prepare the execution
 
 Read the supplied plan in full. Accept any format, from a file or the
 conversation; no particular template, criterion IDs, or task numbering is
@@ -59,42 +59,28 @@ Keep the plan and its history under `.spec/<plan-name>/` in the target workspace
   Reuse that same file across runs, preserving earlier entries and any other
   sections it contains.
 
-Establish the following from the user's request, asking for what is missing:
+Identify the requested points using the plan's labels or wording. If the
+scope is unclear, ask whether to implement the whole plan or a selection.
 
-- **Points:** if the plan has no clear points, clarify with the user what to
-  implement. If points are clear but the user did not select any, ask whether
-  to implement all or a selection. Preserve their labels or wording when
-  identifying the selection; do not turn clarification into a replacement plan.
-- **Execution mode:** ask whether to implement in the current session or use
-  isolated subagents, which can run independent work in parallel. Respect an
-  already stated choice, including a request for a single subagent.
-
-Read the applicable project instructions, selected implementation area, and
-referenced files. Load the skills and invoke the context tools required by the
-project or the plan. Investigate existing contracts and reusable implementations
-before asking the user for facts the code already establishes.
-
-Identify ambiguities, missing technical direction, and dependencies affecting
-the selected points. When the plan does not explain how to implement the
-expected result, discuss the approach with the user using the investigated
-context. Explain relevant alternatives and tradeoffs rather than silently
-choosing functional behavior.
+Follow applicable project instructions when inspecting the affected area and
+references. Check existing contracts and reusable implementations before
+asking the user for facts the code already establishes.
 
 When a selected point depends on unselected work, communicate that dependency
 and agree with the user how to proceed before expanding the selection. The
 `Tasks` lines of earlier run entries, and the `SDD-Task:` commits under a
 per-point policy, establish what is already done.
 
-Ask concise questions and wait for answers. Implement only after the necessary
-decisions are resolved. Start this run's history entry before implementation,
-with the selected points pending and the agreed clarifications. Never edit the
-plan.
+Resolve blocking decisions before implementation. Start the run's history
+entry with the selected points pending and the agreed clarifications.
+Never edit the plan.
 
-## Choose the agreed execution mode
+## Choose the execution mode
 
-### Current session
-
-Implement directly using the workflow below. No subagent is required.
+Honor the user's or caller's choice. Otherwise decide whether to work
+directly or delegate based on complexity, independent work, available
+context and the capabilities of the environment. For direct execution,
+follow **Implement, verify, and record** yourself.
 
 ### Group independent work
 
@@ -131,7 +117,7 @@ The invoking agent coordinates the run. For parallel work:
   **Per point**, verify exactly one commit per completed point by its trailer
   on the supplied branch and record that hash. Report missing changes or
   commits as blockers and keep the affected points pending.
-- Each developer follows **Honor the Bootstrap gate** and verifies its own
+- Each developer follows **Bootstrap** and verifies its own
   work. Run cross-group checks and any requested full suite yourself once
   all required changes are present.
 
@@ -158,23 +144,20 @@ workflow below. It does not repeat preparation choices or delegate recursively.
 Questions discovered during implementation go to the invoking agent, which asks
 the user, waits, and relays the answer. Include the decisions in the run entry.
 
-If delegation is unavailable, inform the user and ask how to proceed; do not
-silently change their chosen execution mode. The invoking agent delivers the
-combined results.
+If the user or caller required delegation and it is unavailable, report the
+limitation and ask how to proceed. The invoking agent delivers the combined results.
 
 ## Implement, verify, and record
 
-### Honor the Bootstrap gate
+### Bootstrap
 
-In both execution modes, the context that implements honors the plan's
-`## Bootstrap` section in this run before changing any file. Skills loaded or
-tools invoked while planning or in an earlier run do not count:
-
-- Load each skill under `Skills to load`.
-- Invoke each tool under `MCP tools to (re-)invoke before coding` with the
-  literal args the plan supplies. An embedded snapshot does not replace the call.
-- If a skill fails to load, a tool is unavailable, or a call errors, stop and
-  report a blocker; never skip the item.
+Before coding, load the skills required for your assigned work and refresh
+the context it depends on. Check for drift against the plan. Use an equivalent
+source when it supplies the same evidence and no specific tool is required.
+Honor explicit requirements in project instructions and approved plans,
+including existing plans that mandate particular tool calls. Report missing
+required inputs as blockers. Record limitations from unavailable optional
+references on the `Checks` line.
 
 ### Implement the points
 
@@ -211,13 +194,13 @@ After implementing each point under this policy:
 
 ### Verify
 
-Verify the selected work against the expected results using the smallest relevant
-executable checks allowed by the project. Honor the plan's applicable validation
-requirements: invoke each tool under `Post-implementation validations` with its
-literal args, compare the result against what the plan states, and record the
-outcome on the `Checks` line. Never build
-when project rules forbid it. Report what was actually checked and its result;
-distinguish completed work from failed or unverified behavior.
+Verify each selected outcome against its expected behavior. Use the plan's
+`Verification` guidance or choose the smallest relevant executable check
+when none is supplied. Run applicable `Post-implementation validations`.
+Respect project restrictions, including build prohibitions.
+Record checks and results on `Checks` and link evidence to each criterion on
+`ACs`. Distinguish failures from missing evidence. Leave unverified behavior
+explicit even when implementation is complete.
 
 ### Record
 

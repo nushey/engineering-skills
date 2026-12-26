@@ -10,10 +10,9 @@ description: >
 
 # sdd-plan
 
-Turn a defined request into a plan that someone can execute without guessing. Plan only: never implement code, create branches, commit, push, or delegate to subagents.
-
-Load and apply `writing-agents` in this context before drafting the plan or its
-operational handoff. Preserve this skill's plan format and delivery contract.
+Define the intended outcome, constraints and evidence of success. You may
+delegate independent read-only research. Write only the plan. Do not implement
+code, create branches, commit or push.
 
 ## Modes
 
@@ -32,21 +31,18 @@ From a diagnosis, preserve the distinction between demonstrated causes, pending 
 
 Before asking anything, read what answers questions for you:
 
-1. `AGENTS.md` and any other agent instruction file at the project root — conventions, testing setup, forbidden patterns, and skills the project declares for specific paths.
+1. Applicable project instructions, including `AGENTS.md` when present. Check conventions, testing setup, restrictions and required skills for affected paths.
 2. The affected area only, with precise searches. Do not scan the whole repository.
 3. Existing implementations to reuse or imitate: helpers, base classes, similar features already shipped. Note the dominant pattern of the module and plan inside it.
-4. Current documentation through any available MCP tool when the change depends on a library or external system.
+4. Current documentation when the change depends on a library or external system.
 
 ## 2. Ask only what changes the plan
 
-A question is warranted only when its answer changes scope, acceptance, or approach, and research cannot settle it. Skip everything the request, the input, or the code already answers — there is no mandatory interview.
-
-Ask one question at a time, with your recommendation and the reason, so the user can confirm instead of invent:
-
-```
-**<the specific question>**
-Recommendation: <your answer and why>. Alternative: <the option you ruled out and why>.
-```
+Ask only about unresolved scope, behavior, acceptance criteria, contracts,
+dependencies or architecture that research cannot settle. Leave internal choices
+to the executor. Group independent questions in a brief round. When an answer
+determines the direction, ask that question first and wait. Explain meaningful
+tradeoffs and recommend an option when the evidence supports it.
 
 - If the user names a file you did not read, read it before continuing.
 - If the user says "just infer it", adopt your recommendations and record each one as an assumed decision in the plan.
@@ -58,11 +54,11 @@ Recommendation: <your answer and why>. Alternative: <the option you ruled out an
 - Every library you plan to use is already a project dependency, or the plan says it adds one.
 - Every claim about existing code is grounded in a file you read.
 
-If a check fails, fix the plan or ask one more question.
+Resolve gaps through research or the questions in section 2.
 
 ## 4. Write the plan
 
-Executors start cold and read only the plan. Depth follows the request: a one-file fix is one criterion and one task; an epic gets tasks that can each be reviewed on their own. Every plan uses these headings, omitting `Bootstrap` and `Decisions and Risks` when they have no content:
+Make the plan usable without the original conversation. Scale the detail to the change. Omit empty `Bootstrap` and `Decisions and Risks` sections.
 
 ```markdown
 # Plan: <Feature Name>
@@ -70,10 +66,11 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 ## Objective
 ## Acceptance Criteria
 - AC-001: <observable criterion>
+  - Verification: <how to exercise the behavior and what result demonstrates success>
 ## Bootstrap
 ## Approach
 ## Tasks
-1. **<Task title>**: <what to do>
+1. **<Task title>**: <outcome this task delivers>
    - Depends on: <task numbers>
    - Covers: AC-001
    - Files: path/to/file (modify | create)
@@ -82,35 +79,22 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 ```
 
 - **Objective** — the goal, and what is explicitly out of scope when that is not obvious.
-- **Acceptance Criteria** — observable, testable, each with a stable ID: three digits, never renumbered or reused.
-- **Approach** — how it fits the existing architecture, what it reuses, and the reference files to imitate.
+- **Acceptance Criteria** — keep stable three-digit IDs, never renumbered or reused. For each criterion, identify a check and the expected result. Prefer an executable check of observable behavior. When automation is impractical, describe the evidence a reviewer can inspect.
+- **Approach** — identify architectural constraints, existing behavior to preserve and relevant implementations to reuse. Leave room for any solution that satisfies those constraints and the criteria.
 - **Tasks** — order committable units with prerequisites first. List every path each task changes under `Files:` and name a `Reference:` when one exists. Use `Depends on:` only for tasks whose output this task needs, even across different files. Numbering alone implies no dependency. Keep independent work separate so it can run in parallel. Cover every AC and use only known IDs.
 - **Decisions and Risks** — decisions taken (and whether the user confirmed them or they were assumed), plus known non-blocking risks.
 
 The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md`.
 
-`## Bootstrap` tells the executor what to load before coding. Include only the subsections that have entries:
+Under `## Bootstrap`, include only applicable entries:
 
-```markdown
-### Skills to load
-- `<skill-name>` — the paths or decisions this skill governs.
+- **Skills to load** — required skills and the paths or decisions they govern.
+- **Context to refresh before coding** — what may have changed, where to check it and why it matters to the task.
+- **Post-implementation validations** — additional required checks and expected results.
 
-### MCP tools to (re-)invoke before coding
-- Tool: `<full tool identifier>`
-  Args: `{ "param": "value" }`
-  Reason: why the executor must re-fetch instead of trusting a snapshot.
-
-### Post-implementation validations
-- Tool: `<full tool identifier>`
-  Args: `{ "param": "value" }`
-  Compare against: what aspect of the implementation it validates.
-```
-
-- Every MCP tool you used for context the executor needs goes under `MCP tools to (re-)invoke` with the same literal args. An embedded snapshot is no substitute: the re-fetch detects drift.
-- Every skill that `AGENTS.md` or any other agent instruction file at the project root ties to the affected paths goes under `Skills to load`.
-- Args are literal JSON the executor can copy. No placeholders — if you lack a value, research is incomplete.
-
-Refer to skills by name and to MCP tools by their full identifier as the harness exposes it, never by the UI of a specific harness.
+Specify a particular tool and its inputs only when the project requires it
+or the information cannot be obtained another way. Distinguish required
+inputs from helpful references.
 
 ## Done
 

@@ -720,9 +720,7 @@ if ($Global) {
     Write-Host "Done. sdd-flow is installed for: $clientList (global -- applies to every project on this machine)."
     Write-Host ''
     Write-Host 'Before you start:'
-    Write-Host '  - Every project you use sdd-flow in still needs its own AGENTS.md at the root'
-    Write-Host '    (user-provided; SDD never creates it). Global install only skips re-copying'
-    Write-Host '    skills per project -- it does not skip that precondition.'
+    Write-Host '  - AGENTS.md is optional. The kits follow existing project instructions.'
     Write-Host '  - Every project must be a git repository with at least one commit. No remote'
     Write-Host '    or GitHub CLI is required.'
 } else {
@@ -743,7 +741,7 @@ if ($Global) {
     Write-Host "Done. sdd-flow is installed for: $clientList."
     Write-Host ''
     Write-Host 'Before you start:'
-    Write-Host '  - Make sure your project has an AGENTS.md at the root (user-provided; SDD never creates it).'
+    Write-Host '  - AGENTS.md is optional. The kits follow existing project instructions.'
     Write-Host '  - The project must be a git repository with at least one commit. No remote'
     Write-Host '    or GitHub CLI is required.'
 }

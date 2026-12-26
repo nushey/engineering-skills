@@ -700,9 +700,7 @@ if [[ "$GLOBAL" -eq 1 ]]; then
 Done. sdd-flow is installed for: $CLIENT_LIST (global — applies to every project on this machine).
 
 Before you start:
-  - Every project you use sdd-flow in still needs its own AGENTS.md at the root
-    (user-provided; SDD never creates it). Global install only skips re-copying
-    skills per project — it does not skip that precondition.
+  - AGENTS.md is optional. The kits follow existing project instructions.
   - Every project must be a git repository with at least one commit. No remote
     or GitHub CLI is required.
 
@@ -729,7 +727,7 @@ else
 Done. sdd-flow is installed for: $CLIENT_LIST.
 
 Before you start:
-  - Make sure your project has an AGENTS.md at the root (user-provided; SDD never creates it).
+  - AGENTS.md is optional. The kits follow existing project instructions.
   - The project must be a git repository with at least one commit. No remote
     or GitHub CLI is required.
 

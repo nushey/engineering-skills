@@ -89,9 +89,9 @@ A few notes:
 
 ## Before using `/sdd` or `/mini-sdd`
 
-- Add an `AGENTS.md` at the project root. sdd-flow reads it as the project's rules and never creates it. A global install doesn't change this: each project needs its own.
+- `AGENTS.md` is optional. The kits follow existing project instructions and never create or modify that file.
 - Work in a git repository with at least one commit. No remote or GitHub CLI is needed.
-- Use a client that can start subagents. Both reviews run in a subagent, and a larger plan runs one subagent per group of tasks. No registered subagent roles are needed.
+- Use a client that supports isolated reviewers. The kits can also delegate independent implementation work in parallel. No registered subagent roles are needed.
 
 ## Updating
 
@@ -103,7 +103,6 @@ Run the same install command again. It replaces what it installed before and kee
 |---------|-----|
 | `--client is required in non-interactive mode` | Pass `--client <name>`, or run the installer in a terminal to get the wizard. |
 | Skills don't show up | Restart the client so it scans its folders again. |
-| `AGENTS.md missing` | Add an `AGENTS.md` at the project root. |
 | `/sdd` can't resume a spec that has `scope.md` and `tasks/` | Specs in that format aren't migrated. Finish them with 0.10.x, as described in [Upgrading from 0.10.x](./README.md#upgrading-from-010x). |
 | `replacing these paths, which differ from sdd-flow and were not installed by it` | A file with the same name already existed. The installer replaces it and lists it; back it up first if you need it. |
 | `the cache at ... was cloned from ..., not ...` | The cache belongs to another `--source`. Delete it or point `SDD_FLOW_CACHE` to another folder. |

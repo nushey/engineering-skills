@@ -25,16 +25,15 @@ skills and supplies their inputs; each core skill keeps its own contract.
   execution with `sdd-implement` → both reviews → Close. It reports the review
   findings without fixing them; the user decides what follows.
 
-A single small group runs in the current session. Otherwise, each group runs
-in its own isolated subagent. Independent groups can run in parallel. Both
-reviews run in isolated subagents. No registered subagent roles are required.
+The kit chooses when to delegate implementation. Independent groups can
+run in parallel. Both reviews run in isolated subagents. No registered
+subagent roles are required.
 
 ## Hard rules
 
-- `AGENTS.md`, together with any other agent instruction file at the project
-  root, is law. Every technical choice traces to a rule there or to the
-  approved plan. If `AGENTS.md` is missing, stop and tell the user to provide
-  one; never create it.
+- Follow applicable project instructions, including `AGENTS.md` when present.
+  Use existing code and tests to establish conventions. Never create or
+  modify `AGENTS.md` as part of the flow.
 - The project must be a git repository with at least one commit; stop at the
   start otherwise.
 - Follow the kit's grouping and dependency rules. Commit each task separately.
